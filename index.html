@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+(function(){
+  var inApp = document.referrer.indexOf('android-app://') === 0 ||
+    sessionStorage.getItem('inApp') === '1';
+  if (!inApp) return;
+  sessionStorage.setItem('inApp', '1');
+  function hide(){
+    document.querySelectorAll('button, a').forEach(function(el){
+      if (el.textContent.indexOf('অ্যাপ ইনস্টল') !== -1) el.style.display = 'none';
+    });
+  }
+  hide();
+  new MutationObserver(hide).observe(document.documentElement, {childList: true, subtree: true});
+})();
+</script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Mess monitor</title><meta name="claude:search" content="Mess monitor is a Bengali mess (shared-meal) accounting app. Members, daily meals, bazar, other costs with per-member shares, deposits and a monthly settlement report with PDF, image and CSV export. Looks like a dark green expense tracker dashboard, similar to a meal manager or Splitwise.">
 <meta name="theme-color" content="#064e3b">
