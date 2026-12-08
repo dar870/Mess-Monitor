@@ -519,12 +519,12 @@ function chM(v){if(v){pend={};S.month=v;for(const q of ['meals','bazar','costs',
 
 function calc(){
  const D=dim(),M=L('members'),Bz=L('bazar'),Co=L('costs'),Dp=L('dep'),Py=L('pay'),
- tm=M.reduce((a,m)=>{for(let d=1;d<=D;d++)a+=mv(d,m.id);return a},0),tb=sum(Bz),bt=sum(Co),td=sum(Dp),rate=tm?tb/tm:0,share=bt/(M.length||1);
+ tm=M.reduce((a,m)=>{for(let d=1;d<=D;d++)a+=mv(d,m.id);return a},0),tb=sum(Bz),bt=sum(Co),td=sum(Dp),tc=tb+td,rate=tm?tc/tm:0,share=bt/(M.length||1);
  const rows=M.map(m=>{let ml=0;for(let d=1;d<=D;d++)ml+=mv(d,m.id);
   const sh=Co.reduce((a,x)=>a+(x.sp?n(x.sp[m.id]):n(x.amt)/(M.length||1)),0),mc=ml*rate,tot=mc+sh,dp=sum(Dp.filter(x=>x.m==m.id)),bz=sum(Bz.filter(x=>x.m==m.id)),oc=sum(Co.filter(x=>x.m==m.id));
   const bal=dp+bz+oc-tot,gv=sum(Py.filter(x=>x.from==m.id)),got=sum(Py.filter(x=>x.to==m.id));let rem=Math.round((bal+gv-got)*100)/100;if(Math.abs(rem)<1)rem=0;
   return{m,ml,mc,share:sh,tot,dp,bz,oc,bal,gv,got,rem}});
- return{D,M,Bz,Co,Dp,Py,tm,tb,bt,td,rate,share,rows}}
+ return{D,M,Bz,Co,Dp,Py,tm,tb,bt,td,tc,rate,share,rows}}
 
 const tbl=(h,r,ft,ed)=>{if(ed){h=[...h,''];if(ft)ft=[...ft,'']}
  return `<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.length?r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="em">কোনো তথ্য নেই</td></tr>`}</tbody>${ft?`<tfoot><tr>${ft.map(c=>`<td>${c}</td>`).join('')}</tr></tfoot>`:''}</table>`};
@@ -538,7 +538,7 @@ const extra=(C,sec,ed,tot)=>{
  rec=[...C.Bz.map(x=>({d:x.d,t:'🛒 '+(x.item||x.cat||'বাজার'),w:nm(x.m),a:n(x.amt)})),...C.Co.map(x=>({d:x.d,t:'💡 '+x.name,w:x.m?nm(x.m):'মেস ফান্ড',a:n(x.amt)})),...C.Dp.map(x=>({d:x.d,t:'💰 জমা',w:nm(x.m),a:n(x.amt)}))].sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,5),
  row=(l,v)=>`<div class="ex"><span>${l}</span><b>${v}</b></div>`;
  const A=sec('আজকের সারাংশ',inM?row('আজকের মোট মিল',f(tM))+row('আজকের বাজার',tk(tB))+row('আজকের তারিখ',ds(td)):'<div class="nt">আজকের তারিখ এই মাসে নয়</div>'),
- B=sec('মিল রেট ও হিসাব এক নজরে',row('মিল রেট (প্রতি মিল)',tk(C.rate))+row('জনপ্রতি অন্যান্য খরচ',tk(C.share))+row('মোট পাবেন',`<span class="pos">${tk(pay)}</span>`)+row('মোট দিবেন',`<span class="neg">${tk(due)}</span>`)+row('জমা − ব্যয়',tk(C.td-tot))),
+ B=sec('মিল রেট ও হিসাব এক নজরে',row('মোট খরচ (বাজার + জমা)',tk(C.tc))+row('মিল রেট (মোট খরচ ÷ মোট মিল)',tk(C.rate))+row('জনপ্রতি অন্যান্য খরচ',tk(C.share))+row('মোট পাবেন',`<span class="pos">${tk(pay)}</span>`)+row('মোট দিবেন',`<span class="neg">${tk(due)}</span>`)+row('জমা − ব্যয়',tk(C.td-tot))),
  H=sec('এই মাসের সেরা',top&&top.ml?row('সর্বোচ্চ মিল',esc(top.m.name)+' · '+f(top.ml)):'<div class="nt">তথ্য নেই</div>'+'')+(tb&&tb.bz?sec('সর্বোচ্চ বাজারকারী',row(esc(tb.m.name),tk(tb.bz))):''),
  Rc=sec('সাম্প্রতিক এন্ট্রি',rec.length?rec.map(r=>row(`${r.t}<small>${ds(r.d)} · ${esc(r.w)}</small>`,tk(r.a))).join(''):'<div class="nt">তথ্য নেই</div>'),
  Q=ed?`<section class="dsec"><h3>দ্রুত যোগ করুন</h3><div class="qa"><button class="pr" onclick="go('meals')">🍽️ মিল</button><button class="pr" onclick="go('bazar')">🛒 বাজার</button><button class="pr" onclick="go('dep')">💰 জমা</button><button class="pr" onclick="go('costs')">💡 খরচ</button></div></section>`:'';
@@ -589,7 +589,7 @@ function R(k,ed){
 
  if(k=='dash'){
   const cat=CAT.map(c=>[c,sum(C.Bz.filter(x=>x.cat==c))]).filter(x=>x[1]),tot=C.tb+C.bt,
-  cards=[['মোট বাজার',tk(C.tb),'🛒','#fef3c7'],['অন্যান্য খরচ',tk(C.bt),'💡','#ede9fe'],['মোট ব্যয়',tk(tot),'🧾','#e0e7ff'],['মোট জমা',tk(C.td),'💰','#d1fae5'],['মোট মিল',f(C.tm),'🍽️','#e0e7ff'],['সদস্য সংখ্যা',f(C.M.length),'👥','#ccfbf1'],['জনপ্রতি গড় ব্যয়',tk(tot/N),'👤','#ffe4e6'],['দৈনিক গড় বাজার',tk(C.tb/D),'📅','#fef3c7']],
+  cards=[['মোট খরচ (বাজার + জমা)',tk(C.tc),'🧮','#dcfce7'],['মিল রেট',tk(C.rate),'📊','#fce7f3'],['মোট বাজার',tk(C.tb),'🛒','#fef3c7'],['অন্যান্য খরচ',tk(C.bt),'💡','#ede9fe'],['মোট ব্যয়',tk(tot),'🧾','#e0e7ff'],['মোট জমা',tk(C.td),'💰','#d1fae5'],['মোট মিল',f(C.tm),'🍽️','#e0e7ff'],['সদস্য সংখ্যা',f(C.M.length),'👥','#ccfbf1'],['জনপ্রতি গড় ব্যয়',tk(tot/N),'👤','#ffe4e6'],['দৈনিক গড় বাজার',tk(C.tb/D),'📅','#fef3c7']],
   sec=(t,x)=>ed?`<section class="dsec"><h3>${t}</h3>${x}</section>`:`<h3>${t}</h3>${x}`,
   grid=ed?`<div class="dg">${cards.map(c=>`<div class="dk"><span class="ic" style="background:${c[3]}">${c[2]}</span><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>`:`<div class="st">${cards.map(c=>`<div>${c[0]}<b>${c[1]}</b></div>`).join('')}</div>`;
   b=negB(C)+(C.M.length||!ed?'':'<div class="nt" style="margin-bottom:14px">👋 শুরু করতে প্রথমে <b>সদস্য</b> ট্যাবে সবার নাম যোগ করুন। <button class="pr" onclick="go(\'members\')">সদস্য যোগ করুন</button></div>')+grid+
@@ -611,22 +611,22 @@ function R(k,ed){
   const mx=(a,fn)=>a.length?a.reduce((p,c)=>fn(c)>fn(p)?c:p):null,A=mx(C.rows,r=>r.ml),B=mx(C.rows,r=>r.bz),E=mx(dy,x=>x.bz),
   cat=CAT.map(c=>[c,sum(C.Bz.filter(x=>x.cat==c))]).filter(x=>x[1]),
   hl=[A&&A.ml?['সর্বোচ্চ মিল',esc(A.m.name)+' · '+f(A.ml)+' মিল']:0,B&&B.bz?['সর্বোচ্চ বাজারকারী',esc(B.m.name)+' · '+tk(B.bz)]:0,E&&E.bz?['সবচেয়ে ব্যয়বহুল দিন',f(E.d)+' তারিখ · '+tk(E.bz)]:0,['দৈনিক গড় মিল',f(C.tm/D)],['দৈনিক গড় ব্যয়',tk(tot/D)]].filter(Boolean);
-  b=`<div class="st"><div>মিল রেট<b>${tk(C.rate)}</b></div><div>জনপ্রতি অন্যান্য খরচ<b>${tk(C.share)}</b></div><div>মোট ব্যয়<b>${tk(tot)}</b></div><div>মোট জমা<b>${tk(C.td)}</b></div><div>মোট পাবেন<b class="pos">${tk(pay)}</b></div><div>মোট দিবেন<b class="neg">${tk(due)}</b></div></div>
+  b=`<div class="st"><div>মোট খরচ (বাজার + জমা)<b>${tk(C.tc)}</b></div><div>মিল রেট<b>${tk(C.rate)}</b></div><div>জনপ্রতি অন্যান্য খরচ<b>${tk(C.share)}</b></div><div>মোট ব্যয়<b>${tk(tot)}</b></div><div>মোট জমা<b>${tk(C.td)}</b></div><div>মোট পাবেন<b class="pos">${tk(pay)}</b></div><div>মোট দিবেন<b class="neg">${tk(due)}</b></div></div>
   <h3>এক নজরে</h3><div class="hl">${hl.map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('')}</div>
   
   <h3>বিস্তারিত হিসাব তালিকা</h3>`+
   tbl(['নাম','মিল','মিল খরচ','অন্যান্য খরচ','মোট খরচ','জমা','বাজার করেছেন','খরচ দিয়েছেন','ফলাফল'],C.rows.map(r=>[esc(r.m.name),f(r.ml),f(r.mc),f(r.share),f(r.tot),f(r.dp),f(r.bz),f(r.oc),`<b class="${r.bal>=0?'pos':'neg'}">${r.bal>=0?'পাবেন ':'দিবেন '}${f(Math.abs(r.bal))}</b>`]),['মোট',f(C.tm),g('mc'),g('share'),g('tot'),g('dp'),g('bz'),g('oc'),''])+
-  payUI(C,ed)+`<h3>ব্যক্তিগত স্টেটমেন্ট</h3><div class="mg">${C.rows.map(r=>`<div class="mc"><div class="mh"><b>${esc(r.m.name)}</b><span class="${r.bal>=0?'pos':'neg'}">${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}</span></div><p>মিল<b>${f(r.ml)}</b></p><p>মিল খরচ<b>${tk(r.mc)}</b></p><p>অন্যান্য খরচ<b>${tk(r.share)}</b></p><p>মোট খরচ<b>${tk(r.tot)} (${pc(r.tot)})</b></p><p>জমা<b>${tk(r.dp)}</b></p><p>বাজার/খরচ দিয়েছেন<b>${tk(r.bz+r.oc)}</b></p></div>`).join('')||'<div class="nt">কোনো সদস্য নেই</div>'}</div>`+`<h3>দিনভিত্তিক সারাংশ</h3>`+tbl(['তারিখ','মোট মিল','বাজার খরচ','মিল প্রতি খরচ'],dy.map(x=>[f(x.d),f(x.ml),tk(x.bz),x.ml?tk(x.bz/x.ml):'—']),['মোট',f(C.tm),tk(C.tb),tk(C.rate)])+
+  payUI(C,ed)+`<h3>ব্যক্তিগত স্টেটমেন্ট</h3><div class="mg">${C.rows.map(r=>`<div class="mc"><div class="mh"><b>${esc(r.m.name)}</b><span class="${r.bal>=0?'pos':'neg'}">${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}</span></div><p>মিল<b>${f(r.ml)}</b></p><p>মিল খরচ<b>${tk(r.mc)}</b></p><p>অন্যান্য খরচ<b>${tk(r.share)}</b></p><p>মোট খরচ<b>${tk(r.tot)} (${pc(r.tot)})</b></p><p>জমা<b>${tk(r.dp)}</b></p><p>বাজার/খরচ দিয়েছেন<b>${tk(r.bz+r.oc)}</b></p></div>`).join('')||'<div class="nt">কোনো সদস্য নেই</div>'}</div>`+`<h3>দিনভিত্তিক সারাংশ</h3>`+tbl(['তারিখ','মোট মিল','বাজার খরচ','মিল প্রতি খরচ'],dy.map(x=>[f(x.d),f(x.ml),tk(x.bz),x.ml?tk(x.bz/x.ml):'—']),['মোট',f(C.tm),tk(C.tb),tk(C.rate)+' (মোট খরচ ÷ মিল)'])+
   `<h3>খাতওয়ারি ব্যয় বিশ্লেষণ</h3>`+tbl(['খাত','টাকা','অংশ'],[...cat.map(c=>[esc(c[0]),tk(c[1]),pc(c[1])]),...C.Co.map(x=>[esc(x.name),tk(x.amt),pc(n(x.amt))])],['মোট ব্যয়',tk(tot),f(100)+'%'])+
   `<h3>সদস্যভিত্তিক ব্যয়ের অংশ</h3>${bars(C.rows.map(r=>[r.m.name,r.tot]))}
-  <div class="nt"><b>হিসাবের নিয়ম:</b><br>১) মিল রেট = মোট বাজার ÷ মোট মিল<br>২) মিল খরচ = নিজের মিল × মিল রেট<br>৩) অন্যান্য খরচ = প্রতিটি অন্যান্য খরচে ওই সদস্যের অংশের যোগফল (কারো পরিমাণ হাতে দিলে বাকি টাকা অন্যদের মধ্যে সমান ভাগ)<br>৪) মোট খরচ = মিল খরচ + অন্যান্য খরচ<br>৫) ফলাফল = জমা + নিজে করা বাজার + নিজে দেওয়া খরচ − মোট খরচ<br>ধনাত্মক হলে টাকা ফেরত পাবেন, ঋণাত্মক হলে মেসকে দিতে হবে।</div><div class="sg"><div>ম্যানেজার</div><div>হিসাবরক্ষক</div><div>সদস্য প্রতিনিধি</div></div>`}
+  <div class="nt"><b>হিসাবের নিয়ম:</b><br>১) মোট খরচ = মোট বাজার + মোট জমা; মিল রেট = মোট খরচ ÷ মোট মিল<br>২) মিল খরচ = নিজের মিল × মিল রেট<br>৩) অন্যান্য খরচ = প্রতিটি অন্যান্য খরচে ওই সদস্যের অংশের যোগফল (কারো পরিমাণ হাতে দিলে বাকি টাকা অন্যদের মধ্যে সমান ভাগ)<br>৪) মোট খরচ = মিল খরচ + অন্যান্য খরচ<br>৫) ফলাফল = জমা + নিজে করা বাজার + নিজে দেওয়া খরচ − মোট খরচ<br>ধনাত্মক হলে টাকা ফেরত পাবেন, ঋণাত্মক হলে মেসকে দিতে হবে।</div><div class="sg"><div>ম্যানেজার</div><div>হিসাবরক্ষক</div><div>সদস্য প্রতিনিধি</div></div>`}
  return `<div class="rp"><div class="lh"><div><h2><img class="lgo" src="${logo()}" alt=""> ${esc(mess())}</h2><span>মাসিক হিসাব · ${mN()}</span></div><span class="pg">${T[k]}</span></div>${b}<div class="ft">✦ Mess monitor ✦ · তৈরি: ${ds(today())}</div></div>`}
 
 function form(k){
  const sel=(e)=>`<select id="fm">${e?'<option value="">মেস ফান্ড</option>':''}${L('members').map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select>`,
  a3=`<input id="a3" type="number" inputmode="decimal" placeholder="টাকা">`,dt=dtUI(),
  m={members:`<input id="a1" placeholder="নাম"><input id="a2" placeholder="ফোন"><input id="a3" placeholder="রুম/সিট"><input id="a4" placeholder="মন্তব্য">`,
- bazar:`${dt}${sel()}<select id="a5">${CAT.map(c=>`<option>${c}</option>`).join('')}</select><input id="a2" placeholder="কী কেনা হলো">${a3}`,
+ bazar:`${dt}${sel()}<select id="a5">${CAT.map(c=>`<option>${c}</option>`).join('')}</select><input id="a2" placeholder="কী কেনা হলো">${a3}<div class="hint" style="flex:1 1 100%;margin-top:4px">⚠️ এখানে শুধু নিজের পকেটের টাকায় করা বাজার লিখুন। জমার টাকা থেকে করা বাজার এখানে লিখবেন না, ওটা “জমা”-তেই ধরা আছে, আবার লিখলে খরচ দুবার গোনা হবে।</div>`,
  costs:`${dt}<input id="a2" list="bl" placeholder="খাত"><datalist id="bl"><option value="বাসা ভাড়া"><option value="বিদ্যুৎ বিল"><option value="গ্যাস বিল"><option value="পানি বিল"><option value="ওয়াইফাই"><option value="বুয়ার বেতন"></datalist>${sel(1)}<input id="a4" placeholder="নোট">${a3.replace('<input','<input oninput="spTot()"')}${spGrid()}`,
  dep:`${dt}${sel()}${a3}`}[k];
  return k=='meals'?'':m?`<div class="fm">${m}<button class="pr" onclick="add('${k}')">যোগ করুন</button></div>`:''}
@@ -752,7 +752,7 @@ function jm(){const v=today().slice(0,7);$('#mon').value=v;chM(v)}
 function tth(){const h=document.documentElement,d=h.getAttribute('data-theme')?h.getAttribute('data-theme')=='dark':matchMedia('(prefers-color-scheme:dark)').matches,x=d?'light':'dark';h.setAttribute('data-theme',x);try{localStorage.setItem('messTheme',x)}catch(e){}}
 try{const t=localStorage.getItem('messTheme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
 function copySum(){const C=calc();if(!C.M.length)return toast('আগে সদস্য যোগ করুন');
- const t=`🍽️ ${mess()} — ${mN()}\nমোট বাজার: ${tk(C.tb)} | মোট মিল: ${f(C.tm)} | মিল রেট: ${tk(C.rate)}\n\n`+C.rows.map(r=>`${r.m.name}: ${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}`).join('\n');
+ const t=`🍽️ ${mess()} — ${mN()}\nমোট বাজার: ${tk(C.tb)} | মোট জমা: ${tk(C.td)} | মোট খরচ: ${tk(C.tc)} | মোট মিল: ${f(C.tm)} | মিল রেট: ${tk(C.rate)}\n\n`+C.rows.map(r=>`${r.m.name}: ${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}`).join('\n');
  const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'কপি হয়েছে ✓':'কপি করা যায়নি')};
  try{navigator.clipboard.writeText(t).then(()=>toast('কপি হয়েছে ✓'),fb)}catch(e){fb()}}
 const PATH_RE=/^(members|cfg|(meals|bazar|costs|dep|pay)_\d{4}-\d{2})$/;
@@ -842,7 +842,7 @@ function dlg(msg,def){return new Promise(res=>{const o=document.createElement('d
 async function renameMess(){const v=await dlg('মেসের নাম',mess());if(v!==null&&v.trim()){put('cfg','main',{...(S.c.cfg.main||{}),mess:v.trim()});refresh()}}
 function openModal(id){if(id=='shareModal'){$('#shTxt').value=shareText();$('#shLink').value=location.href.split('#')[0]}$('#'+id).classList.add('on')}
 function closeModal(id){$('#'+id).classList.remove('on')}
-function shareText(){const C=calc(),t=C.tb+C.bt;return `🍽️ *${mess()}*\n📅 ${mN()}\n━━━━━━━━━━\n🛒 মোট বাজার: ${tk(C.tb)}\n🍽️ মোট মিল: ${f(C.tm)}\n📊 *মিল রেট: ${tk(C.rate)}*\n💡 অন্যান্য খরচ: ${tk(C.bt)}\n💰 মোট জমা: ${tk(C.td)}\n🧾 মোট ব্যয়: ${tk(t)}\n━━━━━━━━━━\n📋 *সদস্যদের হিসাব:*\n`+(C.rows.map((r,i)=>`${f(i+1)}. *${r.m.name}*: মিল ${f(r.ml)} | খরচ ${tk(r.tot)} | জমা ${tk(r.dp)} ➔ ${r.bal>=0?'✅ পাবেন ':'❗ দিবেন '}${tk(Math.abs(r.bal))}${r.gv||r.got?' (এখনো বাকি: '+(r.rem<0?'দিবেন '+tk(-r.rem):r.rem>0?'পাবেন '+tk(r.rem):'নেই')+')':''}`).join('\n')||'কোনো সদস্য নেই')}
+function shareText(){const C=calc(),t=C.tb+C.bt;return `🍽️ *${mess()}*\n📅 ${mN()}\n━━━━━━━━━━\n🛒 মোট বাজার: ${tk(C.tb)}\n💰 মোট জমা: ${tk(C.td)}\n🧮 *মোট খরচ (বাজার + জমা): ${tk(C.tc)}*\n🍽️ মোট মিল: ${f(C.tm)}\n📊 *মিল রেট: ${tk(C.rate)}*\n💡 অন্যান্য খরচ: ${tk(C.bt)}\n🧾 মোট ব্যয়: ${tk(t)}\n━━━━━━━━━━\n📋 *সদস্যদের হিসাব:*\n`+(C.rows.map((r,i)=>`${f(i+1)}. *${r.m.name}*: মিল ${f(r.ml)} | খরচ ${tk(r.tot)} | জমা ${tk(r.dp)} ➔ ${r.bal>=0?'✅ পাবেন ':'❗ দিবেন '}${tk(Math.abs(r.bal))}${r.gv||r.got?' (এখনো বাকি: '+(r.rem<0?'দিবেন '+tk(-r.rem):r.rem>0?'পাবেন '+tk(r.rem):'নেই')+')':''}`).join('\n')||'কোনো সদস্য নেই')}
 function copyT(t,m){const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?m:'কপি করা যায়নি')};try{navigator.clipboard.writeText(t).then(()=>toast(m),fb)}catch(e){fb()}}
 function shareCopy(){copyT($('#shTxt').value,'টেক্সট কপি হয়েছে ✓')}
 function shareCopyLink(){copyT($('#shLink').value,'লিংক কপি হয়েছে ✓')}
