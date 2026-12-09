@@ -848,6 +848,20 @@ const ADM_MSG='শুধু অ্যাডমিন সদস্য যোগ/�
 const admOnly=()=>{if(isAdm())return true;toast('শুধু অ্যাডমিন ব্যাকআপ ও রিস্টোর করতে পারেন');return false};
 function syncAdm(){const a=isAdm();const mi=$('#mess');if(mi)mi.readOnly=!a;const lb=$('#lgb');if(lb)lb.style.opacity=a?'':'.85';document.querySelectorAll('[data-adm]').forEach(e=>{e.style.display=a?'':'none'})}
 const genCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8));return Array.from(r,x=>A[x%32]).join('')};
+const INV={};
+async function loadInv(){
+ if(!MESSDOC||!ME||(MESSDOC.roles||{})[ME.uid]!='admin')return null;
+ const mid=MID,mr=FS.collection('messes').doc(mid),pr=mr.collection('private').doc('invite');
+ try{const d=await pr.get();let c=d.exists?d.data().code:null;
+  const D=firebase.firestore.FieldValue.delete(),junk={};
+  if(MESSDOC.inviteCode)junk.inviteCode=D;if(MESSDOC.joinCode)junk.joinCode=D;
+  const hasJunk=Object.keys(junk).length>0;
+  if(!c){const old=MESSDOC.inviteCode,b=FS.batch();c=old||genCode();b.set(pr,{code:c});
+   if(!old)b.set(FS.collection('invites').doc(c),{messId:mid});
+   if(hasJunk)b.update(mr,junk);
+   await b.commit()}
+  else if(hasJunk){await mr.update(junk)}
+  INV[mid]=c;return c}catch(e){return null}}
 function stopMess(){if(unM){unM();unM=null}if(unA){unA();unA=null}}
 function showSetup(){$('#bd').textContent='মেস বাছাই করুন';$('#acb').style.display='none';$('#setup').style.display='flex'}
 async function enterMess(u,fs){
@@ -878,11 +892,12 @@ async function createMess(){
  $('#se').textContent='';
  const nm=$('#sn').value.trim()||'আমাদের মেস',code=genCode(),mr=FS.collection('messes').doc();
  try{
-  await mr.set({name:nm,owner:ME.uid,inviteCode:code,roles:{[ME.uid]:'admin'},created:Date.now()});
+  await mr.set({name:nm,owner:ME.uid,roles:{[ME.uid]:'admin'},created:Date.now()});
   const b=FS.batch();
   b.set(mr.collection('cfg').doc('main'),{mess:nm});
   b.set(mr.collection('accounts').doc(ME.uid),{email:ME.email||'',name:ME.displayName||''});
   b.set(FS.collection('invites').doc(code),{messId:mr.id});
+  b.set(mr.collection('private').doc('invite'),{code});
   b.set(FS.collection('users').doc(ME.uid),{messId:mr.id,email:ME.email||''});
   await b.commit();startMess(mr.id);toast('মেস তৈরি হয়েছে ✓')
  }catch(e){$('#se').textContent='মেস তৈরি হয়নি ('+(e.code||e.message)+')'}}
@@ -894,7 +909,7 @@ async function joinMess(){
   if(!iv.exists){$('#se').textContent='কোডটি সঠিক নয়';return}
   const mid=iv.data().messId,mr=FS.collection('messes').doc(mid);
   let already=false;try{const md=await mr.get();already=!!(md.exists&&(md.data().roles||{})[ME.uid])}catch(e){}
-  if(!already)await mr.update({['roles.'+ME.uid]:'member',joinCode:code});
+  if(!already){await mr.update({['roles.'+ME.uid]:'member',joinCode:code});try{await mr.update({joinCode:firebase.firestore.FieldValue.delete()})}catch(e){}}
   await Promise.all([mr.collection('accounts').doc(ME.uid).set({email:ME.email||'',name:ME.displayName||''}),FS.collection('users').doc(ME.uid).set({messId:mid,email:ME.email||''})]);
   startMess(mid);toast('মেসে যোগ দেওয়া হয়েছে ✓')
  }catch(e){$('#se').textContent='যোগ দেওয়া যায়নি ('+(e.code||e.message)+')'}}
@@ -904,26 +919,31 @@ function renderAcc(){
  const roles=MESSDOC.roles||{},adm=roles[ME.uid]=='admin';
  const rows=Object.entries(roles).filter(([id])=>SID.test(id)).map(([id,r])=>{const a=ACC[id]||{},me=id==ME.uid;
   return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)"><div style="min-width:0"><div style="overflow-wrap:anywhere">'+esc(a.email||'অ্যাকাউন্ট')+(me?' (আপনি)':'')+'</div><div class="hint">'+(r=='admin'?'অ্যাডমিন':'সদস্য')+'</div></div>'+(adm&&!me?'<button onclick="rmAcc(\''+sid(id)+'\')">সরান</button>':'')+'</div>'}).join('');
- b.innerHTML='<p class="hint" style="margin:0 0 6px">এই কোড দিয়ে বন্ধুরা নিজের অ্যাকাউন্ট থেকে মেসে যোগ দিতে পারবে। যোগ দিলে সবাই লাইভ এন্ট্রি দিতে ও দেখতে পারবে।</p>'+
- '<div style="text-align:center;font-size:28px;font-weight:700;letter-spacing:4px;padding:10px;border:1px dashed var(--bd);border-radius:12px;margin-bottom:8px;user-select:all">'+esc(MESSDOC.inviteCode||'')+'</div>'+
- '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pr" onclick="shareInvite()">📤 কোড শেয়ার</button><button onclick="copyT(MESSDOC.inviteCode,\'কোড কপি হয়েছে ✓\')">📋 কপি</button>'+(adm?'<button onclick="newCode()">🔄 নতুন কোড</button>':'')+'</div>'+
- '<h3 style="margin:4px 0">সদস্য অ্যাকাউন্ট ('+f(Object.keys(roles).length)+')</h3>'+rows+
+ if(adm&&(!INV[MID]||MESSDOC.inviteCode||MESSDOC.joinCode))loadInv().then(c=>{const e=$('#invCode');if(e&&c)e.textContent=c});
+ b.innerHTML=(adm?'<p class="hint" style="margin:0 0 6px">এই কোড দিয়ে বন্ধুরা নিজের অ্যাকাউন্ট থেকে মেসে যোগ দিতে পারবে। যোগ দিলে সবাই লাইভ এন্ট্রি দিতে ও দেখতে পারবে।</p>'+
+ '<div style="text-align:center;font-size:28px;font-weight:700;letter-spacing:4px;padding:10px;border:1px dashed var(--bd);border-radius:12px;margin-bottom:8px;user-select:all" id="invCode">'+esc(INV[MID]||'…')+'</div>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pr" onclick="shareInvite()">📤 কোড শেয়ার</button><button onclick="copyT(INV[MID],\'কোড কপি হয়েছে ✓\')">📋 কপি</button>'+(adm?'<button onclick="newCode()">🔄 নতুন কোড</button>':'')+'</div>':'')+
+'<h3 style="margin:4px 0">সদস্য অ্যাকাউন্ট ('+f(Object.keys(roles).length)+')</h3>'+rows+
  (adm?'':'<div style="margin-top:12px"><button onclick="leaveMess()">🚪 মেস ছেড়ে যান</button></div>')}
 async function shareInvite(){
- const u=location.href.split('#')[0],t='"'+mess()+'" মেসে যোগ দিন।\nঅ্যাপ: '+u+'\nনিজের অ্যাকাউন্ট খুলে/লগইন করে "কোড দিয়ে যোগ দিন" এ এই কোড দিন: '+MESSDOC.inviteCode;
+ if(!MESSDOC||(MESSDOC.roles||{})[ME&&ME.uid]!='admin')return;
+ const code=INV[MID]||await loadInv();if(!code)return;
+ const u=location.href.split('#')[0],t='"'+mess()+'" মেসে যোগ দিন।\nঅ্যাপ: '+u+'\nনিজের অ্যাকাউন্ট খুলে/লগইন করে "কোড দিয়ে যোগ দিন" এ এই কোড দিন: '+code;
  if(navigator.share){try{await navigator.share({title:mess(),text:t})}catch(e){}}else copyT(t,'আমন্ত্রণ কপি হয়েছে ✓')}
 async function newCode(){
  if(!await dlg('নতুন কোড তৈরি করলে পুরনো কোড আর কাজ করবে না। চালিয়ে যাবেন?'))return;
  try{const nc=genCode(),b=FS.batch(),mr=FS.collection('messes').doc(MID);
-  b.update(mr,{inviteCode:nc});b.delete(FS.collection('invites').doc(MESSDOC.inviteCode));b.set(FS.collection('invites').doc(nc),{messId:MID});
-  await b.commit();toast('নতুন কোড তৈরি হয়েছে ✓')}catch(e){toast('কোড বদলানো যায়নি ('+(e.code||e.message)+')')}}
+  const old=INV[MID]||await loadInv();
+  b.set(mr.collection('private').doc('invite'),{code:nc});if(old)b.delete(FS.collection('invites').doc(old));b.set(FS.collection('invites').doc(nc),{messId:MID});
+  await b.commit();INV[MID]=nc;renderAcc();toast('নতুন কোড তৈরি হয়েছে ✓')}catch(e){toast('কোড বদলানো যায়নি ('+(e.code||e.message)+')')}}
 async function rmAcc(id){
  if(!await dlg('এই অ্যাকাউন্টটি মেস থেকে সরাবেন? সরানোর পর নিরাপত্তার জন্য নতুন ইনভাইট কোড তৈরি হবে।'))return;
  try{const nc=genCode(),b=FS.batch(),mr=FS.collection('messes').doc(MID);
-  b.update(mr,{['roles.'+id]:firebase.firestore.FieldValue.delete(),inviteCode:nc});
+  b.update(mr,{['roles.'+id]:firebase.firestore.FieldValue.delete()});
   b.delete(mr.collection('accounts').doc(id));
-  b.delete(FS.collection('invites').doc(MESSDOC.inviteCode));b.set(FS.collection('invites').doc(nc),{messId:MID});
-  await b.commit();toast('সরানো হয়েছে ✓')}catch(e){toast('সরানো যায়নি ('+(e.code||e.message)+')')}}
+  const old=INV[MID]||await loadInv();
+  b.set(mr.collection('private').doc('invite'),{code:nc});if(old)b.delete(FS.collection('invites').doc(old));b.set(FS.collection('invites').doc(nc),{messId:MID});
+  await b.commit();INV[MID]=nc;toast('সরানো হয়েছে ✓')}catch(e){toast('সরানো যায়নি ('+(e.code||e.message)+')')}}
 async function leaveMess(){
  if(!await dlg('মেস ছেড়ে যাবেন? আবার যোগ দিতে ইনভাইট কোড লাগবে।'))return;
  try{const mr=FS.collection('messes').doc(MID);
