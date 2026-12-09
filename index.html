@@ -687,10 +687,10 @@ button.pr,.dq .pr{background:var(--pr);color:var(--on);box-shadow:0 2px 6px rgba
 <button onclick="csv()">📊 CSV (Excel)</button>
 
 <button onclick="askNotif()">🔔 নোটিফিকেশন</button>
-<button onclick="driveBackup()">☁️ Drive ব্যাকআপ</button>
-<button onclick="driveRestore()">☁️ Drive থেকে ফেরত</button>
-<button onclick="bk()">💾 ব্যাকআপ</button>
-<button onclick="$('#imp').click()">📥 রিস্টোর</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="rs(this)">
+<button data-adm onclick="driveBackup()">☁️ Drive ব্যাকআপ</button>
+<button data-adm onclick="driveRestore()">☁️ Drive থেকে ফেরত</button>
+<button data-adm onclick="bk()">💾 ব্যাকআপ</button>
+<button data-adm onclick="$('#imp').click()">📥 রিস্টোর</button><input id="imp" type="file" accept=".json,application/json" hidden onchange="rs(this)">
 </div>
 <p class="hint">মেসের সব অ্যাকাউন্ট এন্ট্রি দিতে পারবে এবং প্রতিটি পরিবর্তন সবার ফোনে লাইভ দেখা যাবে। সদস্য তালিকা সব মাসে একই থাকে; মাস বদলালে ওই মাসের মিল, বাজার, খরচ ও জমা আলাদা দেখাবে।</p>
 </div>
@@ -813,6 +813,9 @@ function resetPw(){const e=$('#em').value.trim();$('#ae').textContent='';
  firebase.auth().sendPasswordResetEmail(e).then(()=>toast('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে ✓')).catch(x=>aerr('পাঠানো যায়নি',x))}
 // ---- মাল্টি-ইউজার মেস ----
 let MID=null,ME=null,FS=null,MESSDOC=null,ACC={},unM=null,unA=null;
+const isAdm=()=>!FBM||!!(MESSDOC&&ME&&(MESSDOC.roles||{})[ME.uid]=='admin');
+const admOnly=()=>{if(isAdm())return true;toast('শুধু অ্যাডমিন ব্যাকআপ ও রিস্টোর করতে পারেন');return false};
+function syncAdm(){const a=isAdm();document.querySelectorAll('[data-adm]').forEach(e=>{e.style.display=a?'':'none'})}
 const genCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8));return Array.from(r,x=>A[x%32]).join('')};
 function stopMess(){if(unM){unM();unM=null}if(unA){unA();unA=null}}
 function showSetup(){$('#bd').textContent='মেস বাছাই করুন';$('#acb').style.display='none';$('#setup').style.display='flex'}
@@ -866,7 +869,7 @@ async function joinMess(){
  }catch(e){$('#se').textContent='যোগ দেওয়া যায়নি ('+(e.code||e.message)+')'}}
 function openAcc(){renderAcc();openModal('accModal')}
 function renderAcc(){
- const b=$('#accBody');if(!b||!MESSDOC||!ME)return;
+ syncAdm();const b=$('#accBody');if(!b||!MESSDOC||!ME)return;
  const roles=MESSDOC.roles||{},adm=roles[ME.uid]=='admin';
  const rows=Object.entries(roles).map(([id,r])=>{const a=ACC[id]||{},me=id==ME.uid;
   return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)"><div style="min-width:0"><div style="overflow-wrap:anywhere">'+esc(a.email||'অ্যাকাউন্ট')+(me?' (আপনি)':'')+'</div><div class="hint">'+(r=='admin'?'অ্যাডমিন':'সদস্য')+'</div></div>'+(adm&&!me?'<button onclick="rmAcc(\''+esc(id)+'\')">সরান</button>':'')+'</div>'}).join('');
@@ -907,6 +910,7 @@ function sub(){
   else S.c[k]=LS[path(k)]||{}}
  refresh()}
 function refresh(){
+ syncAdm();
  const a=document.activeElement;
  if(!(a&&a.closest&&a.closest('#view')))$('#view').innerHTML=R(cur,true);
  if(cur!='meals'&&!(a&&a.closest&&a.closest('#form')))$('#form').innerHTML=form(cur);
@@ -1212,8 +1216,9 @@ async function allData(){
   for(const m of ms)for(const k of ['meals','bazar','costs','dep','pay'])all[k+'_'+m]=await get(k+'_'+m)}
  else for(const k of Object.keys(S.c))all[path(k)]=S.c[k];
  return{v:2,month:S.month,c:S.c,all}}
-async function bk(){try{sv(`mess-backup-${today()}.json`,new Blob([JSON.stringify(await allData())],{type:'application/json'}))}catch(e){toast('ব্যাকআপ নেওয়া যায়নি')}}
+async function bk(){if(!admOnly())return;try{sv(`mess-backup-${today()}.json`,new Blob([JSON.stringify(await allData())],{type:'application/json'}))}catch(e){toast('ব্যাকআপ নেওয়া যায়নি')}}
 async function applyBackup(o){
+ if(!admOnly())return;
  if(!o||!o.c)throw 0;
  if(!await dlg('রিস্টোর করলে ব্যাকআপের তথ্য বর্তমান তথ্যের ওপর বসবে। চালিয়ে যাবেন?'))return;
  if(o.month&&o.month!==S.month){$('#mon').value=o.month;chM(o.month)}
@@ -1225,7 +1230,7 @@ async function applyBackup(o){
   sub()}
  else for(const k of Object.keys(S.c))for(const[id,v]of Object.entries(o.c[k]||{}))put(k,id,v);
  go(cur);toast('রিস্টোর হয়েছে ✓')}
-function rs(inp){const fi=inp.files[0];if(!fi)return;const rd=new FileReader();rd.onload=async()=>{try{await applyBackup(JSON.parse(rd.result))}catch(e){toast('সঠিক ব্যাকআপ ফাইল নয়')}};rd.readAsText(fi);inp.value=''}
+function rs(inp){if(!admOnly()){inp.value='';return}const fi=inp.files[0];if(!fi)return;const rd=new FileReader();rd.onload=async()=>{try{await applyBackup(JSON.parse(rd.result))}catch(e){toast('সঠিক ব্যাকআপ ফাইল নয়')}};rd.readAsText(fi);inp.value=''}
 // ---- Google Drive ব্যাকআপ ----
 let drv=null,gTok=null,gExp=0,adT;
 const GD='https://www.googleapis.com/';
@@ -1245,14 +1250,16 @@ async function driveUpload(){
   body:`--${x}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,mimeType:'application/json'})}\r\n--${x}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${x}--`})}
  try{localStorage.setItem('messGB',Date.now())}catch(e){}}
 async function driveBackup(){
+ if(!admOnly())return;
  if(!FBM||!DB)return toast('আগে অনলাইন সেটআপ করে লগইন করুন');
  try{await driveToken();toast('Drive-এ ব্যাকআপ হচ্ছে…');await driveUpload();toast('Google Drive-এ ব্যাকআপ হয়েছে ✓')}catch(e){toast('Drive ব্যাকআপ হয়নি ('+(e.code||e.message)+')')}}
 async function driveRestore(){
+ if(!admOnly())return;
  if(!FBM||!DB)return toast('আগে অনলাইন সেটআপ করে লগইন করুন');
  try{await driveToken();const f=(await driveList("name contains 'mess-backup-'"))[0];if(!f)return toast('Drive-এ কোনো ব্যাকআপ নেই');
   await applyBackup(await(await gapi('drive/v3/files/'+f.id+'?alt=media')).json())}catch(e){toast('Drive থেকে আনা যায়নি ('+(e.code||e.message)+')')}}
 // অনুমতি সচল থাকা অবস্থায় (প্রায় ১ ঘণ্টা) পরিবর্তনের ১ মিনিট পর নিজে ব্যাকআপ হয়
-function autoDrive(){if(!gTok||Date.now()>=gExp)return;clearTimeout(adT);adT=setTimeout(()=>{if(gTok&&Date.now()<gExp&&DB)driveUpload().catch(()=>{})},60000)}
+function autoDrive(){if(!isAdm()||!gTok||Date.now()>=gExp)return;clearTimeout(adT);adT=setTimeout(()=>{if(gTok&&Date.now()<gExp&&DB)driveUpload().catch(()=>{})},60000)}
 
 
 /* ===== সদস্য প্রোফাইল (নামে ক্লিক) ===== */
