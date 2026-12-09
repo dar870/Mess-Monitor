@@ -70,6 +70,49 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dy .mr .nm,:root:not([data-theme="light"]) .dy table th{color:#fff!important}}
 :root[data-theme="dark"] .dy .mr .nm,:root[data-theme="dark"] .dy table th{color:#fff!important}
 :root:root:root .dy table th:first-child{color:#e8962e!important}
+
+/* ===== প্রিমিয়াম বাজার ভাউচার ===== */
+.bv{--cols:30px minmax(0,1fr) 96px;--c1:16,185,129;--c2:59,130,246;--c3:245,158,11;--c4:139,92,246;background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:20px;overflow:hidden;font-size:14px;line-height:1.5}
+.bv.ed{--cols:30px minmax(0,1fr) 96px 68px}
+.bv:before{content:"";display:block;height:5px;background:linear-gradient(90deg,#34d399,#38bdf8 50%,#fbbf24)}
+.bv-in{padding:20px}
+.bv-h{display:flex;align-items:center;gap:12px}
+.bv-lg{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid rgba(var(--c1),.45);overflow:hidden;background:var(--bg)}
+.bv-lg img{width:100%;height:100%;object-fit:cover;display:block}
+.bv-hn{flex:1;min-width:0}
+.bv-hn h2{margin:0;font-size:19px;line-height:1.3;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bv-hn span{display:flex;align-items:center;gap:8px;margin-top:2px;font-size:12.5px;color:var(--mu);white-space:nowrap}
+.bv-hn i{font-style:normal;font-weight:700;color:#047857;background:rgba(var(--c1),.14);padding:1px 10px;border-radius:999px}
+.bv-hero{margin-top:18px;padding:16px 18px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#0f766e,#15803d)}
+.bv-hero small{display:block;font-size:13px;color:rgba(255,255,255,.88)}
+.bv-hero strong{display:block;font-size:32px;line-height:1.25;font-weight:800;color:#fff}
+.bv-info{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.bv-info div{min-width:0;padding:10px 12px;border-radius:14px;font-size:11.5px;color:var(--mu);background:rgba(var(--k),.12);border:1px solid rgba(var(--k),.25)}
+.bv-info div:nth-child(1){--k:var(--c2)}.bv-info div:nth-child(2){--k:var(--c3)}.bv-info div:nth-child(3){--k:var(--c4)}
+.bv-info b{display:block;margin-top:1px;font-size:14px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bv-tb{margin-top:18px}
+.bv-th,.bv-r,.bv-tot{display:grid;grid-template-columns:var(--cols);column-gap:10px;align-items:center}
+.bv-th{padding:9px 8px;margin:0 -8px;font-size:12px;font-weight:700;color:#047857;background:rgba(var(--c1),.12);border-radius:10px}
+.bv-r{padding:12px 0;border-bottom:1px solid var(--bd)}
+.bv-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:rgb(var(--k));background:rgba(var(--k),.14)}
+.bv-r:nth-child(4n+2) .bv-n{--k:var(--c1)}.bv-r:nth-child(4n+3) .bv-n{--k:var(--c2)}.bv-r:nth-child(4n+4) .bv-n{--k:var(--c3)}.bv-r:nth-child(4n+5) .bv-n{--k:var(--c4)}
+.bv-t{min-width:0}.bv-t b{display:block;font-size:14.5px;font-weight:600;color:var(--tx);overflow-wrap:anywhere}
+.bv-t span{display:block;font-size:12px;color:var(--mu)}
+.bv-a{text-align:right;font-size:15px;font-weight:700;color:var(--tx);white-space:nowrap}
+.bv-ac{display:flex;gap:6px;justify-content:flex-end}
+.bv-b{appearance:none;-webkit-appearance:none;width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:13px;line-height:1;cursor:pointer;color:rgb(var(--c2));background:rgba(var(--c2),.12);border:0}
+.bv-b.d{color:var(--dn);background:rgba(239,68,68,.12)}
+.bv-em{text-align:center;color:var(--mu);padding:24px 0;border-bottom:1px solid var(--bd)}
+.bv-tot{margin:12px -8px 0;padding:13px 8px;border-radius:12px;background:rgba(var(--c1),.12)}
+.bv-tot span{grid-column:1/3;font-size:14px;font-weight:700;color:var(--tx)}
+.bv-tot b{text-align:right;font-size:18px;color:#047857;white-space:nowrap}
+.bv-sg{display:flex;gap:28px;margin-top:38px}
+.bv-sg div{flex:1;text-align:center;font-size:12px;color:var(--mu);border-top:1px solid var(--bd);padding-top:6px}
+:root[data-theme="dark"] .bv-hn i,:root[data-theme="dark"] .bv-th,:root[data-theme="dark"] .bv-tot b{color:#6ee7b7}
+:root[data-theme="dark"] .bv-b{color:#93c5fd}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bv-hn i,:root:not([data-theme="light"]) .bv-th,:root:not([data-theme="light"]) .bv-tot b{color:#6ee7b7}:root:not([data-theme="light"]) .bv-b{color:#93c5fd}}
+@media (max-width:480px){.bv-in{padding:16px}.bv-hn h2{font-size:17px}.bv-hero strong{font-size:28px}.bv-info div{padding:9px 10px}.bv{--cols:28px minmax(0,1fr) 84px}.bv.ed{--cols:28px minmax(0,1fr) 84px 64px}}
+#cap .bv{width:794px;border:0;border-radius:0}#cap .bv-in{padding:28px 34px 26px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -471,6 +514,25 @@ button.pr,.dq .pr{background:var(--pr);color:var(--on);box-shadow:0 2px 6px rgba
 .dash .dsec .nt{border:1px dashed rgba(var(--c),.5);background:transparent;border-radius:14px;text-align:center}
 .dash .qa button{display:block;border:1px solid rgba(var(--q),.45);background:rgba(var(--q),.18);color:var(--tx);box-shadow:none;font-size:15px;font-weight:700}
 .dash .qa button:nth-child(1){--q:244,63,94}.dash .qa button:nth-child(2){--q:245,158,11}.dash .qa button:nth-child(3){--q:14,165,233}.dash .qa button:nth-child(4){--q:168,85,247}
+.sx.lt{gap:10px;margin-bottom:15px}
+.sx.lt i{width:34px;height:34px;border-radius:11px;font-size:17px}
+.sx.lt .sx-hero{border-radius:20px;padding:17px 18px}
+.sx.lt .sx-hero:after{width:150px;height:150px;right:-36px;bottom:-54px}
+.sx.lt .sx-hero i{top:15px;right:15px}
+.sx.lt .sx-hero span{font-size:14px}
+.sx.lt .sx-hero b{font-size:33px;margin:5px 0 8px}
+.sx.lt .sx-hero small{font-size:11.5px}
+.sx.lt .sx-t{border-radius:16px;padding:12px}
+.sx.lt .sx-t i{margin-bottom:8px}
+.sx.lt .sx-t span{font-size:12.5px}
+.sx.lt .sx-t b{font-size:22px}
+.dash .dsec{padding:14px;border-radius:20px;margin-bottom:14px}
+.dash .dsec h3{font-size:15px;gap:10px}
+.dash .dsec h3 i{width:35px;height:35px;border-radius:12px;font-size:18px}
+.dash .dsec .bx{padding:9px 12px;margin-top:7px;font-size:13.5px}
+.dash .dsec .ex{margin-top:7px;padding:10px 12px;font-size:13.5px}
+.dash .dsec .ex b{font-size:15.5px}
+.dash .dsec .nt{padding:14px}
 /* হিসাবের নিচের অংশ */
 .sc .rp .hx h3{display:flex;align-items:center;gap:12px;margin:28px 0 12px;padding:10px 12px;border:1px solid rgba(var(--c,16,185,129),.35);border-radius:18px;background:linear-gradient(100deg,rgba(var(--c,16,185,129),.22),rgba(var(--c,16,185,129),.03));font-size:16px;color:var(--tx)}
 .sc .rp .hx h3:before{display:none}
@@ -492,6 +554,21 @@ button.pr,.dq .pr{background:var(--pr);color:var(--on);box-shadow:0 2px 6px rgba
 .sc .rp .hx .mh span{font-size:13px;padding:5px 12px;border-radius:99px;background:var(--cd)}
 .sc .rp .hx .mc p{margin:0;min-width:0;display:block;padding:9px 11px;border-radius:12px;background:rgba(var(--c),.09);font-size:12px;color:var(--mu)}
 .sc .rp .hx .mc p b{display:block;font-size:15.5px;color:var(--tx);overflow-wrap:anywhere}
+.sc .rp .hx.hs h3{gap:11px;margin:26px 0 12px;padding:9px 12px;border-radius:16px;font-size:16px}
+.sc .rp .hx.hs h3 i{width:36px;height:36px;border-radius:12px;font-size:18px}
+.sc .rp .hx.hs h3 small{font-size:11.5px}
+.sc .rp .hx.hs .tw{border-radius:20px;margin-bottom:14px}
+.sc .rp .hx.hs table{font-size:16px}
+.sc .rp .hx.hs th{font-size:14px}
+.sc .rp .hx.hs th,.sc .rp .hx.hs td{padding:16px 15px}
+.sc .rp .hx.hs details>summary{font-size:16.5px!important;padding:16px 18px;border-radius:16px;margin:12px 0!important}
+.sc .rp .hx.hs .nt{font-size:15.5px;line-height:1.75;padding:16px 18px;border-radius:16px}
+.sc .rp .hx.hs .hint{font-size:14px;line-height:1.7}
+.sc .rp .hx.hc h3{gap:11px;margin:24px 0 12px;padding:9px 12px;border-radius:16px;font-size:15px}
+.sc .rp .hx.hc h3 i{width:34px;height:34px;border-radius:11px;font-size:17px}
+.sc .rp .hx.hs .cmp table td{padding:16px 15px!important;font-size:16px!important}
+.sc .rp .hx.hs .cmp table th{padding:16px 15px!important;font-size:14px!important}
+.sc .rp .hx.hs .cmp table th:first-child,.sc .rp .hx.hs .cmp table td:first-child{padding-left:15px!important}
 .sc .rp .hx .bx{grid-template-columns:1fr auto;grid-template-areas:"n v" "l l";gap:7px 10px;margin:8px 0 0;padding:11px 13px;border-radius:14px;border:1px solid var(--bd);background:var(--cd);font-size:14px}
 .sc .rp .hx .bx span{grid-area:n;min-width:0;overflow-wrap:anywhere}
 .sc .rp .hx .bx b{grid-area:v}
@@ -501,10 +578,44 @@ button.pr,.dq .pr{background:var(--pr);color:var(--on);box-shadow:0 2px 6px rgba
 <style>
 /* ===== সব ট্যাবে ড্যাশবোর্ড/হিসাবের মতো প্রিমিয়াম ইন্টারফেস ===== */
 .sx .sx-hero.hz{background:linear-gradient(135deg,rgb(var(--h)),rgb(var(--h2)));box-shadow:0 12px 26px rgba(var(--h),.32)}
+.sx.sm{gap:6px;margin-bottom:10px}
+.sx.sm i{width:24px;height:24px;border-radius:8px;font-size:12px}
+.sx.sm .sx-hero{border-radius:14px;padding:10px 12px}
+.sx.sm .sx-hero:after{width:90px;height:90px;right:-24px;bottom:-34px}
+.sx.sm .sx-hero i{top:9px;right:10px}
+.sx.sm .sx-hero span{font-size:11.5px}
+.sx.sm .sx-hero b{font-size:22px;margin:1px 0 5px}
+.sx.sm .sx-hero small{font-size:10px;padding:1px 8px}
+.sx.sm .sx-t{border-radius:12px;padding:7px 10px}
+.sx.sm .sx-t i{margin-bottom:3px}
+.sx.sm .sx-t span{font-size:10.5px}
+.sx.sm .sx-t b{font-size:15.5px;margin-top:0}
 .fm[style*="--c"]{padding:16px;gap:8px;border-radius:22px;border-color:rgba(var(--c),.4);background:linear-gradient(180deg,rgba(var(--c),.15),rgba(var(--c),.02) 96px),var(--cd)}
 .fh{flex:1 1 100%;display:flex;align-items:center;gap:12px;margin-bottom:4px;font-size:16px;font-weight:700;color:var(--tx)}
 .fh i,.en .ei{flex:none;font-style:normal;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;font-size:20px;background:rgba(var(--c),.24)}
 .fm[style*="--c"]>button.pr{flex:1 1 100%;height:48px;font-size:16px;font-weight:700;border-radius:14px}
+.dtp{flex:1 1 100%;display:flex;align-items:stretch;gap:6px;padding:6px;background:rgba(var(--c,16,185,129),.1);border:1px solid rgba(var(--c,16,185,129),.3);border-radius:16px}
+.dtp-i{flex:none;width:50px;border-radius:11px;overflow:hidden;display:flex;flex-direction:column;text-align:center;background:var(--cd);border:1px solid rgba(var(--c,16,185,129),.4);box-shadow:0 3px 8px rgba(var(--c,16,185,129),.22)}
+.dtp-i em{font-style:normal;font-size:10px;font-weight:700;line-height:1;padding:4px 0 3px;color:#fff;background:linear-gradient(135deg,rgb(var(--c,16,185,129)),rgba(var(--c,16,185,129),.75))}
+.dtp-i b{flex:1;display:grid;place-items:center;font-size:19px;line-height:1;color:var(--tx)}
+.dtp label{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:5px 10px 4px;position:relative;background:var(--cd);border:1px solid rgba(var(--c,16,185,129),.25);border-radius:11px}
+.dtp .dtp-m{flex:1.8 1 0}
+.dtp small{font-size:10px;line-height:1.2;color:rgb(var(--c,16,185,129));font-weight:700;letter-spacing:.2px}
+.dtp select{flex:none!important;width:100%;appearance:none;-webkit-appearance:none;border:0!important;background:transparent!important;padding:0 14px 0 0!important;margin:0;height:22px;font-size:15px;font-weight:700;color:var(--tx);outline:0!important;border-radius:0!important;cursor:pointer}
+.dtp label:after{content:"";position:absolute;right:9px;bottom:11px;width:5px;height:5px;border-right:2px solid var(--mu);border-bottom:2px solid var(--mu);transform:rotate(45deg);pointer-events:none}
+.dtp label:focus-within{border-color:rgb(var(--c,16,185,129));box-shadow:0 0 0 3px rgba(var(--c,16,185,129),.2)}
+.fm.sm[style*="--c"]{padding:9px;gap:5px;border-radius:15px}
+.fm.sm .fh{gap:8px;margin-bottom:0;font-size:13px}
+.fm.sm .fh i{width:24px;height:24px;border-radius:8px;font-size:12px}
+.fm.sm input,.fm.sm select{padding:5px 9px;font-size:13px;border-radius:10px;min-height:0}
+.fm.sm .dtp{padding:4px;gap:4px;border-radius:12px}
+.fm.sm .dtp-i{width:40px;border-radius:9px}.fm.sm .dtp-i em{font-size:9px;padding:3px 0 2px}.fm.sm .dtp-i b{font-size:15px}
+.fm.sm .dtp label{padding:3px 8px 2px;border-radius:9px}
+.fm.sm .dtp small{font-size:9px}
+.fm.sm .dtp select{padding:0 12px 0 0!important;height:19px;font-size:13px}
+.fm.sm .dtp label:after{bottom:9px;right:7px;width:4px;height:4px}
+.fm.sm .hint{font-size:10.5px;line-height:1.4;margin-top:0!important}
+.fm.sm[style*="--c"]>button.pr{height:36px;font-size:14px;border-radius:11px}
 .en{display:flex;align-items:center;gap:12px;margin-top:9px;padding:12px 13px;border:1px solid rgba(var(--c),.32);border-left:4px solid rgb(var(--c));border-radius:18px;background:linear-gradient(100deg,rgba(var(--c),.13),rgba(var(--c),.03) 70%),var(--cd)}
 .en .eb{flex:1;min-width:0}
 .en .eb b{display:block;font-size:15px;line-height:1.35;color:var(--tx);overflow-wrap:anywhere}
@@ -525,6 +636,40 @@ button.pr,.dq .pr{background:var(--pr);color:var(--on);box-shadow:0 2px 6px rgba
 .dy details>summary{background:rgba(var(--c),.16);border-color:rgba(var(--c),.35);font-size:15px}
 .dy details[open]>summary{margin-bottom:10px}
 .dy .mr{background:rgba(var(--c),.07);border-color:rgba(var(--c),.25)}
+</style>
+<style>
+/* সদস্যের বিস্তারিত: নামের নিচে ছোট করে, পুরোটা পড়া যায় */
+.mb-c .mb-i small.mdt{display:block;white-space:normal;overflow:visible;text-overflow:clip;font-size:13px;line-height:1.45;margin-top:2px;color:var(--tx);opacity:.78;overflow-wrap:anywhere}
+.mb-c .mb-i small.mdn{opacity:.5;font-size:12px;font-style:italic}
+.mb-c .mb-i b{line-height:1.3}
+</style>
+<style>
+/* সদস্য প্রোফাইল */
+.mb-c .mb-av,.mb-c .mb-i{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mb-c .mb-i b:after{content:" ›";color:var(--mu);font-weight:400}
+.cmp table th,.cmp table td{padding:10px 7px!important;font-size:13px!important}.cmp table th:first-child,.cmp table td:first-child{padding-left:10px!important}
+.mpv-x{position:sticky;top:12px;align-self:flex-end;flex:none;margin:12px 12px -46px 0;z-index:3;width:34px;height:34px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:15px}
+#memVModal .mdc{position:relative;gap:0}#memVModal .mdc{max-height:88vh;max-height:88dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:16px!important}
+.mpv-h{position:relative;text-align:center;padding:30px 20px 24px;color:#fff;background:radial-gradient(240px 140px at 90% -10%,rgba(255,255,255,.28),transparent 70%),linear-gradient(145deg,color-mix(in srgb,var(--a) 85%,#000),var(--a))}
+.mpv-av{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:700;color:#fff;border:3px solid rgba(255,255,255,.7);box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.mpv-n{font-size:23px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.mpv-h small{display:inline-block;margin-top:6px;padding:2px 12px;border-radius:99px;background:rgba(255,255,255,.2);font-size:12px}
+.mpv-d{margin:16px 16px 0;border:1px solid var(--bd);border-radius:18px;background:var(--bg);overflow:hidden}
+.mpv-r{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--bd)}
+.mpv-r:last-child{border-bottom:0}
+.mpv-r i{font-style:normal;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--soft);font-size:18px;flex:none}
+.mpv-r span{color:var(--mu);font-size:13px;flex:none}
+.mpv-r b{margin-left:auto;text-align:right;font-size:15px;overflow-wrap:anywhere;min-width:0}
+.mpv-r a{color:var(--pr);text-decoration:none}
+.mpv-t{margin:18px 18px 8px;font-size:13px;font-weight:700;color:var(--mu)}
+.mpv-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px}
+.mpv-g div{background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:12px 14px}
+.mpv-g small{display:block;color:var(--mu);font-size:12px}
+.mpv-g b{display:block;font-size:19px;margin-top:2px}
+.mpv-g .pos b{color:var(--ok)}.mpv-g .neg b{color:var(--dn)}
+.mpv-a{display:flex;gap:10px;padding:16px}
+.mpv-a button{flex:1;padding:11px;border-radius:14px;font-weight:600}
+.mpv-a button:last-child{background:var(--pr);color:var(--on);border:0}
 </style>
 </head><body>
 <div class="hero"><div class="w">
@@ -560,6 +705,8 @@ button.pr,.dq .pr{background:var(--pr);color:var(--on);box-shadow:0 2px 6px rgba
 <div class="mdb"><input id="shLink" readonly style="flex:1"><button onclick="shareCopyLink()">লিংক কপি</button></div>
 </div></div>
 <div id="payMemModal" class="md" onclick="if(event.target===this)closeModal('payMemModal')"><div class="mdc"><div class="mdh"><h2 id="pmTitle">✎ এডিট</h2><button onclick="closeModal('payMemModal')" aria-label="বন্ধ">✕</button></div><div id="pmBody" style="display:flex;flex-direction:column;gap:10px"></div></div></div>
+<div id="bzVModal" class="md" onclick="if(event.target===this)closeModal('bzVModal')"><div class="mdc" style="max-width:560px"><div class="mdh"><h2 id="bzVTitle">🧾 বাজার ভাউচার</h2><button onclick="closeModal('bzVModal')" aria-label="বন্ধ">✕</button></div><div id="bzVBody"></div><div class="mdb"><button class="pr" onclick="bzImg()">🖼️ ছবি ডাউনলোড</button><button onclick="closeModal('bzVModal')">বন্ধ</button></div></div></div>
+<div id="memVModal" class="md" onclick="if(event.target===this)closeModal('memVModal')"><div class="mdc" style="max-width:420px;padding:0"><button class="mpv-x" onclick="closeModal('memVModal')" aria-label="বন্ধ">✕</button><div id="memVBody"></div></div></div>
 <div id="installModal" class="md" onclick="if(event.target===this)closeModal('installModal')"><div class="mdc">
 <div class="mdh"><h2>📲 ফোনে অ্যাপ ইনস্টল</h2><button onclick="closeModal('installModal')" aria-label="বন্ধ">✕</button></div>
 <div id="pwaBox" class="gd" style="display:none;text-align:center"><p style="margin:0 0 8px;font-weight:600">এই ডিভাইসে সরাসরি ইনস্টল করা যাবে!</p><button class="pr" onclick="pwaInstall()" style="width:100%">এখনই ইনস্টল করুন</button></div>
@@ -649,22 +796,23 @@ function chM(v){if(v){pend={};S.month=v;for(const q of ['meals','bazar','costs',
 
 function calc(){
  const D=dim(),M=L('members'),Bz=L('bazar'),Co=L('costs'),Dp=L('dep'),Py=L('pay'),
- tm=M.reduce((a,m)=>{for(let d=1;d<=D;d++)a+=mv(d,m.id);return a},0),tb=sum(Bz),bt=sum(Co),td=sum(Dp),tc=tb+td,rate=tm?tc/tm:0,share=bt/(M.length||1);
+ tm=M.reduce((a,m)=>{for(let d=1;d<=D;d++)a+=mv(d,m.id);return a},0),tb=sum(Bz),mb=sum(Bz.filter(x=>x.m)),bt=sum(Co),fo=sum(Co.filter(x=>!x.m)),td=sum(Dp),tc=tb,fb=td-(tb-mb)-fo,rate=tm?tb/tm:0,share=bt/(M.length||1);
  const rows=M.map(m=>{let ml=0;for(let d=1;d<=D;d++)ml+=mv(d,m.id);
   const sh=Co.reduce((a,x)=>a+(x.sp?n(x.sp[m.id]):n(x.amt)/(M.length||1)),0),mc=ml*rate,tot=mc+sh,dp=sum(Dp.filter(x=>x.m==m.id)),bz=sum(Bz.filter(x=>x.m==m.id)),oc=sum(Co.filter(x=>x.m==m.id));
   const bal=dp+bz+oc-tot,gv=sum(Py.filter(x=>x.from==m.id)),got=sum(Py.filter(x=>x.to==m.id));let rem=Math.round((bal+gv-got)*100)/100;if(Math.abs(rem)<1)rem=0;
   return{m,ml,mc,share:sh,tot,dp,bz,oc,bal,gv,got,rem}});
- return{D,M,Bz,Co,Dp,Py,tm,tb,bt,td,tc,rate,share,rows}}
+ return{D,M,Bz,Co,Dp,Py,tm,tb,mb,fb,fo,bt,td,tc,rate,share,rows}}
 
 const sxs=(ic,h,h2,l,v,sm,tl)=>`<div class="sx"><div class="sx-hero hz" style="--h:${h};--h2:${h2}"><i>${ic}</i><span>${l}</span><b>${v}</b><small>${sm}</small></div>${tl.map((t,i)=>`<div class="sx-t sx-${t[0]}${tl.length%2&&i==tl.length-1?' sx-wide':''}"><i>${t[1]}</i><span>${t[2]}</span><b>${t[3]}</b></div>`).join('')}</div>`;
+const sxs2=(...a)=>sxs(...a).replace('class="sx"','class="sx lt"');
 const en=(ic,c,t,s,a,ac)=>`<div class="en" style="--c:${c}"><i class="ei">${ic}</i><div class="eb"><b>${t}</b><small>${s}</small></div><div class="er"><b>${a}</b>${ac?`<span class="ea">${ac}</span>`:''}</div></div>`;
 const CI={'মুদি (চাল-ডাল-তেল)':['🌾','245,158,11'],'সবজি':['🥬','16,185,129'],'মাছ-মাংস-ডিম':['🐟','244,63,94'],'দুধ-ফল':['🥛','14,165,233']},ci=t=>/ভাড়া/.test(t)?'🏠':/বিদ্যুৎ/.test(t)?'⚡':/গ্যাস/.test(t)?'🔥':/পানি/.test(t)?'💧':/ওয়াই|নেট/.test(t)?'📶':/বুয়া|বেতন/.test(t)?'🧹':'🧾';
 function bzUI(C){const l=fl(C.Bz,1),mx=Math.max(0,...C.Bz.map(x=>n(x.amt)));
- return sxs('🛒','180,83,9','217,119,6','মোট বাজার',tk(C.tb),f(C.Bz.length)+'টি এন্ট্রি',[['a','🔝','সর্বোচ্চ এন্ট্রি',tk(mx)],['c','📊','গড় এন্ট্রি',tk(C.Bz.length?C.tb/C.Bz.length:0)]])
- +'<h3>বাজারের তালিকা</h3>'+(l.map(x=>{const c=CI[x.cat]||['📦','139,92,246'];return en(c[0],c[1],esc(x.item||x.cat),[ds(x.d),esc(nm(x.m)),esc(x.cat)].filter(Boolean).join(' · '),tk(x.amt),X('bazar',x.id,1)[0])}).join('')||'<div class="py-empty">🛒<br>এখনো কোনো বাজার নেই</div>')
+ return sxs('🛒','180,83,9','217,119,6','মোট বাজার',tk(C.tb),f(C.Bz.length)+'টি এন্ট্রি',[['f','👥','সদস্যরা বাজার করেছেন',tk(C.mb)],['g','🏦','মেস ফান্ড থেকে বাজার',tk(C.tb-C.mb)],['b','💰','মেস ফান্ডে জমা',tk(C.td)],['e','⚖️',fbl(C),fbv(C)]]).replace('class="sx"','class="sx sm"')
+ +'<h3>বাজারের তালিকা</h3>'+(bzGroups(l).map(o=>`<div onclick="bzV('${o.k}')" style="cursor:pointer">${en(o.k?'🧑':'🏦',o.k?'16,185,129':'14,165,233',esc(o.k?nm(o.k):'মেস ফান্ড'),f(o.a.length)+'টি বাজার · '+ds(o.a[0].d)+(o.a[0].d!=o.a[o.a.length-1].d?' – '+ds(o.a[o.a.length-1].d):''),tk(o.t),'<button class="x">🧾 ভাউচার</button>')}</div>`).join('')||'<div class="py-empty">🛒<br>এখনো কোনো বাজার নেই</div>')
  +'<h3>খাতওয়ারি ব্যয়</h3>'+bars(CAT.map(c=>[c,sum(C.Bz.filter(x=>x.cat==c))]).filter(x=>x[1]))}
 function dpUI(C){const l=fl(C.Dp,1);
- return sxs('💰','3,105,161','14,165,233','মোট জমা',tk(C.td),f(C.Dp.length)+'টি জমা',[['f','👥','জমাকারী',f(new Set(C.Dp.map(x=>x.m)).size)+' জন'],['c','📊','গড় জমা',tk(C.Dp.length?C.td/C.Dp.length:0)]])
+ return sxs('💰','3,105,161','14,165,233','মেস ফান্ডে জমা',tk(C.td),f(C.Dp.length)+'টি জমা',[['f','👥','জমাকারী',f(new Set(C.Dp.map(x=>x.m)).size)+' জন'],['c','📊','গড় জমা',tk(C.Dp.length?C.td/C.Dp.length:0)]])
  +'<h3>জমার তালিকা</h3>'+(l.map(x=>en('💰','14,165,233',esc(nm(x.m)),ds(x.d),tk(x.amt),X('dep',x.id,1)[0])).join('')||'<div class="py-empty">💰<br>এখনো কোনো জমা নেই</div>')
  +'<h3>সদস্যভিত্তিক জমা</h3>'+bars(C.rows.map(r=>[r.m.name,r.dp]).filter(x=>x[1]))}
 const tbl=(h,r,ft,ed)=>{if(ed){h=[...h,''];if(ft)ft=[...ft,'']}
@@ -676,10 +824,10 @@ const extra=(C,sec,ed,tot)=>{
  const td=today(),inM=td.slice(0,7)==S.month,dN=+td.slice(8,10),tM=inM?C.M.reduce((a,m)=>a+mv(dN,m.id),0):0,tB=inM?sum(C.Bz.filter(x=>x.d==td)):0,
  pay=C.rows.filter(r=>r.bal>=0).reduce((a,r)=>a+r.bal,0),due=C.rows.filter(r=>r.bal<0).reduce((a,r)=>a-r.bal,0),
  top=C.rows.reduce((p,c)=>!p||c.ml>p.ml?c:p,null),tb=C.rows.reduce((p,c)=>!p||c.bz>p.bz?c:p,null),
- rec=[...C.Bz.map(x=>({d:x.d,t:'🛒 '+(x.item||x.cat||'বাজার'),w:nm(x.m),a:n(x.amt)})),...C.Co.map(x=>({d:x.d,t:'💡 '+x.name,w:x.m?nm(x.m):'মেস ফান্ড',a:n(x.amt)})),...C.Dp.map(x=>({d:x.d,t:'💰 জমা',w:nm(x.m),a:n(x.amt)}))].sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,5),
+ rec=[...C.Bz.map(x=>({d:x.d,t:'🛒 '+(x.item||x.cat||'বাজার'),w:x.m?nm(x.m):'মেস ফান্ড',a:n(x.amt)})),...C.Co.map(x=>({d:x.d,t:'💡 '+x.name,w:x.m?nm(x.m):'মেস ফান্ড',a:n(x.amt)})),...C.Dp.map(x=>({d:x.d,t:'💰 জমা',w:nm(x.m),a:n(x.amt)}))].sort((a,b)=>(b.d||'').localeCompare(a.d||'')).slice(0,5),
  row=(l,v)=>`<div class="ex"><span>${l}</span><b>${v}</b></div>`;
  const A=sec('আজকের সারাংশ',inM?row('আজকের মোট মিল',f(tM))+row('আজকের বাজার',tk(tB))+row('আজকের তারিখ',ds(td)):'<div class="nt">আজকের তারিখ এই মাসে নয়</div>'),
- B=sec('মিল রেট ও হিসাব এক নজরে',row('মোট খরচ (বাজার + জমা)',tk(C.tc))+row('মিল রেট (মোট খরচ ÷ মোট মিল)',tk(C.rate))+row('জনপ্রতি অন্যান্য খরচ',tk(C.share))+row('মোট পাবেন',`<span class="pos">${tk(pay)}</span>`)+row('মোট দিবেন',`<span class="neg">${tk(due)}</span>`)+row('জমা − ব্যয়',tk(C.td-tot))),
+ B=sec('মিল রেট ও হিসাব এক নজরে',row('মোট বাজার খরচ',tk(C.tb))+row('সদস্যরা বাজার করেছেন',tk(C.mb))+row('মেস ফান্ড থেকে বাজার',tk(C.tb-C.mb))+row(fbl(C),`<span class="${C.fb<0?'neg':'pos'}">${fbv(C)}</span>`)+row('মেস ফান্ডে জমা',tk(C.td))+row('মিল রেট (মোট বাজার ÷ মোট মিল)',tk(C.rate))+row('জনপ্রতি অন্যান্য খরচ',tk(C.share))+row('মোট পাবেন',`<span class="pos">${tk(pay)}</span>`)+row('মোট দিবেন',`<span class="neg">${tk(due)}</span>`)+row('জমা − ব্যয়',tk(C.td-tot))),
  H=sec('এই মাসের সেরা',top&&top.ml?row('সর্বোচ্চ মিল',esc(top.m.name)+' · '+f(top.ml)):'<div class="nt">তথ্য নেই</div>'+'')+(tb&&tb.bz?sec('সর্বোচ্চ বাজারকারী',row(esc(tb.m.name),tk(tb.bz))):''),
  Rc=sec('সাম্প্রতিক এন্ট্রি',rec.length?rec.map(r=>row(`${r.t}<small>${ds(r.d)} · ${esc(r.w)}</small>`,tk(r.a))).join(''):'<div class="nt">তথ্য নেই</div>'),
  Q=ed?`<section class="dsec" style="--c:99,102,241"><h3><i>⚡</i>দ্রুত যোগ করুন</h3><div class="qa"><button class="pr" onclick="go('meals')">🍽️ মিল</button><button class="pr" onclick="go('bazar')">🛒 বাজার</button><button class="pr" onclick="go('dep')">💰 জমা</button><button class="pr" onclick="go('costs')">💡 খরচ</button></div></section>`:'';
@@ -747,9 +895,9 @@ function R(k,ed){
 
  if(k=='dash'){
   const cat=CAT.map(c=>[c,sum(C.Bz.filter(x=>x.cat==c))]).filter(x=>x[1]),tot=C.tb+C.bt,
-  cards=[['মোট খরচ (বাজার + জমা)',tk(C.tc),'🧮','#dcfce7'],['মিল রেট',tk(C.rate),'📊','#fce7f3'],['মোট বাজার',tk(C.tb),'🛒','#fef3c7'],['অন্যান্য খরচ',tk(C.bt),'💡','#ede9fe'],['মোট ব্যয়',tk(tot),'🧾','#e0e7ff'],['মোট জমা',tk(C.td),'💰','#d1fae5'],['মোট মিল',f(C.tm),'🍽️','#e0e7ff'],['সদস্য সংখ্যা',f(C.M.length),'👥','#ccfbf1']],
+  cards=[['মোট বাজার',tk(C.tb),'🛒','#fef3c7'],['মোট মিল',f(C.tm),'🍽️','#e0e7ff'],['মিল রেট',tk(C.rate),'📊','#fce7f3'],['সদস্যরা বাজার করেছেন',tk(C.mb),'👥','#ccfbf1'],['মেস ফান্ড থেকে বাজার',tk(C.tb-C.mb),'🏦','#e0f2fe'],['মেস ফান্ডে জমা',tk(C.td),'💰','#d1fae5'],[fbl(C),fbv(C),'⚖️','#fef3c7'],['অন্যান্য খরচ',tk(C.bt),'💡','#ede9fe'],['মোট ব্যয়',tk(tot),'🧾','#e0e7ff'],['সদস্য সংখ্যা',f(C.M.length),'👥','#ccfbf1']],
   sec=(t,x)=>{const [ic,c]=SEC[t]||['📌','16,185,129'];return ed?`<section class="dsec" style="--c:${c}"><h3><i>${ic}</i>${t}</h3>${x}</section>`:`<h3>${t}</h3>${x}`},
-  grid=ed?`<div class="sx"><div class="sx-hero"><i>🧮</i><span>মোট খরচ</span><b>${tk(C.tc)}</b><small>মোট বাজার + মোট জমা</small></div><div class="sx-t sx-a"><i>🛒</i><span>মোট বাজার</span><b>${tk(C.tb)}</b></div><div class="sx-t sx-b"><i>💰</i><span>মোট জমা</span><b>${tk(C.td)}</b></div><div class="sx-t sx-c"><i>📊</i><span>মিল রেট</span><b>${tk(C.rate)}</b></div><div class="sx-t sx-d"><i>🍽️</i><span>মোট মিল</span><b>${f(C.tm)}</b></div><div class="sx-t sx-e"><i>💡</i><span>অন্যান্য খরচ</span><b>${tk(C.bt)}</b></div><div class="sx-t sx-f"><i>🧾</i><span>মোট ব্যয়</span><b>${tk(tot)}</b></div><div class="sx-t sx-g sx-wide"><i>👥</i><span>সদস্য সংখ্যা</span><b>${f(C.M.length)}</b></div></div>`:`<div class="st">${cards.map(c=>`<div>${c[0]}<b>${c[1]}</b></div>`).join('')}</div>`;
+  grid=ed?`<div class="sx lt"><div class="sx-hero"><i>🛒</i><span>মোট বাজার খরচ</span><b>${tk(C.tb)}</b><small>জমা আলাদা · মেস ফান্ডে জমা ${tk(C.td)}</small></div><div class="sx-t sx-d"><i>🍽️</i><span>মোট মিল</span><b>${f(C.tm)}</b></div><div class="sx-t sx-c"><i>📊</i><span>মিল রেট</span><b>${tk(C.rate)}</b></div><div class="sx-t sx-a"><i>👥</i><span>সদস্যরা বাজার করেছেন</span><b>${tk(C.mb)}</b></div><div class="sx-t sx-e"><i>🏦</i><span>মেস ফান্ড থেকে বাজার</span><b>${tk(C.tb-C.mb)}</b></div><div class="sx-t sx-b"><i>💰</i><span>মেস ফান্ডে জমা</span><b>${tk(C.td)}</b></div><div class="sx-t sx-f"><i>⚖️</i><span>${fbl(C)}</span><b style="color:${C.fb<0?'var(--dn)':'inherit'}">${fbv(C)}</b></div><div class="sx-t sx-e"><i>💡</i><span>অন্যান্য খরচ</span><b>${tk(C.bt)}</b></div><div class="sx-t sx-f"><i>🧾</i><span>মোট ব্যয়</span><b>${tk(tot)}</b></div><div class="sx-t sx-wide sx-g"><i>👥</i><span>সদস্য সংখ্যা</span><b>${f(C.M.length)}</b></div></div>`:`<div class="st">${cards.map(c=>`<div>${c[0]}<b>${c[1]}</b></div>`).join('')}</div>`;
   b=negB(C)+(C.M.length||!ed?'':'<div class="nt" style="margin-bottom:14px">👋 শুরু করতে প্রথমে <b>সদস্য</b> ট্যাবে সবার নাম যোগ করুন। <button class="pr" onclick="go(\'members\')">সদস্য যোগ করুন</button></div>')+grid+
   sec('বাজারের খাতওয়ারি ব্যয়',bars(cat))+sec('অন্যান্য খরচের খাত',bars(C.Co.map(x=>[x.name,n(x.amt)])))+sec('মাসভিত্তিক মোট ব্যয় তুলনা (বাজার + খরচ)',bars(cmpData()))+sec('সদস্যদের বর্তমান অবস্থান (পাবেন + / দিবেন −)',bars(C.rows.map(r=>[r.m.name,r.bal])))+extra(C,sec,ed,tot);
   if(ed)return `<div class="dash">${b}</div>`}
@@ -759,9 +907,9 @@ function R(k,ed){
    return ed?`<input type="number" step="0.5" min="0" inputmode="decimal" value="${v||''}" onchange="setM(${d},'${m.id}',this.value)">`:(v?f(v):'·')});
    rs.push([f(d),...c,`<b id="rt${d}">${f(s)}</b>`,...(ed?[`<button class="x" title="সবাই ১ মিল" onclick="fill(${d})">+১</button>`]:[])])}
   b=tbl(['তারিখ',...C.M.map(m=>esc(m.name)),'মোট'],rs,['মোট',...C.rows.map(r=>`<span id="ct${r.m.id}">${f(r.ml)}</span>`),`<span id="gt">${f(C.tm)}</span>`],ed)+`<div class="nt">প্রতিদিন কে কয়টি মিল খেয়েছে লিখুন (অর্ধেক হলে ০.৫)। অতিথি মিল সংশ্লিষ্ট সদস্যের সাথে যোগ করুন। "+১" চাপলে ওই দিন সবার ১ মিল বসবে।</div>`}
- if(k=='bazar'&&ed)b=bzUI(C);else if(k=='bazar')b=tbl(['#','তারিখ','কে করেছেন','খাত','বিবরণ','টাকা'],fl(C.Bz,ed).map((x,i)=>[f(i+1),ds(x.d),esc(nm(x.m)),esc(x.cat),esc(x.item),f(x.amt),...X(k,x.id,ed)]),['','','','','মোট বাজার',f(C.tb)],ed);
+ if(k=='bazar'&&ed)b=bzUI(C);else if(k=='bazar')b=tbl(['#','তারিখ','কে করেছেন / ফান্ড','খাত','বিবরণ','টাকা'],fl(C.Bz,ed).map((x,i)=>[f(i+1),ds(x.d),esc(x.m?nm(x.m):'মেস ফান্ড'),esc(x.cat),esc(x.item),f(x.amt),...X(k,x.id,ed)]),['','','','','মোট বাজার',f(C.tb)],ed);
  if(k=='costs')b=costUI(C,ed,N);
- if(k=='dep'&&ed)b=dpUI(C);else if(k=='dep')b=tbl(['#','তারিখ','সদস্য','টাকা'],fl(C.Dp,ed).map((x,i)=>[f(i+1),ds(x.d),esc(nm(x.m)),f(x.amt),...X(k,x.id,ed)]),['','','মোট জমা',f(C.td)],ed);
+ if(k=='dep'&&ed)b=dpUI(C);else if(k=='dep')b=tbl(['#','তারিখ','সদস্য','টাকা'],fl(C.Dp,ed).map((x,i)=>[f(i+1),ds(x.d),esc(nm(x.m)),f(x.amt),...X(k,x.id,ed)]),['','','মেস ফান্ডে জমা',f(C.td)],ed);
  if(k=='sum'){
   const g=c=>f(C.rows.reduce((a,r)=>a+r[c],0)),tot=C.tb+C.bt,pc=v=>f(tot?v*100/tot:0)+'%',
   pay=C.rows.filter(r=>r.bal>=0).reduce((a,r)=>a+r.bal,0),due=C.rows.filter(r=>r.bal<0).reduce((a,r)=>a-r.bal,0),dy=[];
@@ -769,22 +917,39 @@ function R(k,ed){
   const mx=(a,fn)=>a.length?a.reduce((p,c)=>fn(c)>fn(p)?c:p):null,A=mx(C.rows,r=>r.ml),B=mx(C.rows,r=>r.bz),E=mx(dy,x=>x.bz),
   cat=CAT.map(c=>[c,sum(C.Bz.filter(x=>x.cat==c))]).filter(x=>x[1]),
   hl=[A&&A.ml?['সর্বোচ্চ মিল',esc(A.m.name)+' · '+f(A.ml)+' মিল']:0,B&&B.bz?['সর্বোচ্চ বাজারকারী',esc(B.m.name)+' · '+tk(B.bz)]:0,E&&E.bz?['সবচেয়ে ব্যয়বহুল দিন',f(E.d)+' তারিখ · '+tk(E.bz)]:0].filter(Boolean);
-  b=(ed?`<div class="sx"><div class="sx-hero"><i>🧮</i><span>মোট খরচ</span><b>${tk(C.tc)}</b><small>মোট বাজার + মোট জমা</small></div><div class="sx-t sx-a"><i>🛒</i><span>মোট বাজার</span><b>${tk(C.tb)}</b></div><div class="sx-t sx-b"><i>💰</i><span>মোট জমা</span><b>${tk(C.td)}</b></div><div class="sx-t sx-c"><i>📊</i><span>মিল রেট</span><b>${tk(C.rate)}</b></div><div class="sx-t sx-d"><i>🍽️</i><span>মোট মিল</span><b>${f(C.tm)}</b></div></div>`:`<div class="st"><div>মোট খরচ (বাজার + জমা)<b>${tk(C.tc)}</b></div><div>মোট বাজার<b>${tk(C.tb)}</b></div><div>মোট জমা<b>${tk(C.td)}</b></div><div>মিল রেট<b>${tk(C.rate)}</b></div><div>মোট মিল<b>${f(C.tm)}</b></div></div>`)+`
+  b=(ed?`<div class="sx lt"><div class="sx-hero"><i>🛒</i><span>মোট বাজার খরচ</span><b>${tk(C.tb)}</b><small>জমা আলাদা · মেস ফান্ডে জমা ${tk(C.td)}</small></div><div class="sx-t sx-d"><i>🍽️</i><span>মোট মিল</span><b>${f(C.tm)}</b></div><div class="sx-t sx-c"><i>📊</i><span>মিল রেট</span><b>${tk(C.rate)}</b></div><div class="sx-t sx-a"><i>👥</i><span>সদস্যরা বাজার করেছেন</span><b>${tk(C.mb)}</b></div><div class="sx-t sx-e"><i>🏦</i><span>মেস ফান্ড থেকে বাজার</span><b>${tk(C.tb-C.mb)}</b></div><div class="sx-t sx-b"><i>💰</i><span>মেস ফান্ডে জমা</span><b>${tk(C.td)}</b></div><div class="sx-t sx-f"><i>⚖️</i><span>${fbl(C)}</span><b style="color:${C.fb<0?'var(--dn)':'inherit'}">${fbv(C)}</b></div></div>`:`<div class="st"><div>মোট বাজার<b>${tk(C.tb)}</b></div><div>মোট মিল<b>${f(C.tm)}</b></div><div>মিল রেট<b>${tk(C.rate)}</b></div><div>সদস্যরা বাজার করেছেন<b>${tk(C.mb)}</b></div><div>মেস ফান্ড থেকে বাজার<b>${tk(C.tb-C.mb)}</b></div><div>মেস ফান্ডে জমা<b>${tk(C.td)}</b></div><div>${fbl(C)}<b>${fbv(C)}</b></div></div>`)+`
   
-  <h3>বিস্তারিত হিসাব তালিকা</h3>`+
-  tbl(['নাম','মিল','মিল খরচ','অন্যান্য খরচ','মোট খরচ','জমা','বাজার করেছেন','খরচ দিয়েছেন','ফলাফল'],C.rows.map(r=>[esc(r.m.name),f(r.ml),f(r.mc),f(r.share),f(r.tot),f(r.dp),f(r.bz),f(r.oc),`<b class="${r.bal>=0?'pos':'neg'}">${r.bal>=0?'পাবেন ':'দিবেন '}${f(Math.abs(r.bal))}</b>`]),['মোট',f(C.tm),g('mc'),g('share'),g('tot'),g('dp'),g('bz'),g('oc'),''])+
-  payUI(C,ed)+`<h3>ব্যক্তিগত স্টেটমেন্ট</h3><div class="mg">${C.rows.map(r=>`<div class="mc"><div class="mh"><b>${esc(r.m.name)}</b><span class="${r.bal>=0?'pos':'neg'}">${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}</span></div><p>মিল<b>${f(r.ml)}</b></p><p>মিল খরচ<b>${tk(r.mc)}</b></p><p>অন্যান্য খরচ<b>${tk(r.share)}</b></p><p>মোট খরচ<b>${tk(r.tot)} (${pc(r.tot)})</b></p><p>জমা<b>${tk(r.dp)}</b></p><p>বাজার/খরচ দিয়েছেন<b>${tk(r.bz+r.oc)}</b></p></div>`).join('')||'<div class="nt">কোনো সদস্য নেই</div>'}</div>`+`<h3>দিনভিত্তিক সারাংশ</h3>`+tbl(['তারিখ','মোট মিল','বাজার খরচ','মিল প্রতি খরচ'],dy.map(x=>[f(x.d),f(x.ml),tk(x.bz),x.ml?tk(x.bz/x.ml):'—']),['মোট',f(C.tm),tk(C.tb),tk(C.rate)+' (মোট খরচ ÷ মিল)'])+
+  <h3>🛒🍽️ বাজার ও মিলের তালিকা <small style="font-weight:400;color:var(--mu)">(অন্যান্য খরচ বাদে)</small></h3>`+tbl(['নাম','মিল','মিল খরচ','জমা','বাজার করেছেন','ফলাফল'],C.rows.map(r=>{const bm=r.dp+r.bz-r.mc;return[esc(r.m.name),f(r.ml),f(r.mc),f(r.dp),f(r.bz),`<b class="${bm>=0?'pos':'neg'}">${bm>=0?'পাবেন ':'দিবেন '}${f(Math.abs(bm))}</b>`]}),['মোট',f(C.tm),g('mc'),g('dp'),g('bz'),''])+`<details ${bmOpen?'open':''} ontoggle="bmOpen=this.open"><summary style="cursor:pointer;font-weight:600;margin:8px 0">🛒🍽️ বাজার ও মিলে কে কত দিবেন / পাবেন</summary><div class="nt" style="margin-top:6px">${(()=>{const q=C.rows.map(r=>({n:esc(r.m.name),v:Math.round((r.dp+r.bz-r.mc)*100)/100})),dn=q.filter(x=>x.v<-0.005),pv=q.filter(x=>x.v>0.005),D=dn.reduce((a,x)=>a-x.v,0),P=pv.reduce((a,x)=>a+x.v,0),R=Math.round((D-P)*100)/100;let h=`<b>📌 মোট দিবেন: ${tk(D)}</b>`+(dn.length?` (${dn.map(x=>x.n+' '+tk(-x.v)).join(', ')})`:'');h+=`<br><b>পাবেন: ${tk(P)}</b>`+(pv.length?` (${pv.map(x=>x.n+' '+tk(x.v)).join(', ')})`:'');if(R>0)h+=`<br>🏦 বাকি <b>${tk(R)}</b> মেস ফান্ডে জমা হবে (মেস ফান্ড থেকে করা বাজারের খরচ মেটাতে)।`;else if(R<0)h+=`<br>🏦 ঘাটতি <b>${tk(-R)}</b> মেস ফান্ড থেকে মেটানো হবে।`;return h})()}</div></details>`+`<div class="hint">ফলাফল = জমা + নিজে করা বাজার − মিল খরচ (মিল রেট ${tk(C.rate)})। অন্যান্য খরচ এখানে ধরা হয়নি।</div><h3>📋 সব মিলিয়ে মোট হিসাব</h3>`+(()=>{
+ const rd=v=>Math.round(v*100)/100,sg=(v,b)=>{v=rd(v);const t=`${v>=0?'পাবেন ':'দিবেন '}${f(Math.abs(v))}`;return b?`<b class="${v>=0?'pos':'neg'}">${t}</b>`:`<span class="${v>=0?'pos':'neg'}">${t}</span>`},
+ q=C.rows.map(r=>({n:esc(r.m.name),a:r.dp+r.bz-r.mc,o:r.oc-r.share,t:r.bal})),
+ T=k=>q.reduce((x,y)=>x+y[k],0),
+ dn=q.filter(x=>rd(x.t)<0),pv=q.filter(x=>rd(x.t)>0),
+ D=dn.reduce((x,y)=>x-y.t,0),P=pv.reduce((x,y)=>x+y.t,0),R=rd(D-P),
+ fz=C.Bz.filter(x=>!x.m),fo=C.Co.filter(x=>!x.m),
+ gp=(a,kf)=>{const m={};a.forEach(x=>{const k=kf(x)||'অন্যান্য';m[k]=(m[k]||0)+n(x.amt)});return Object.entries(m)},
+ li=a=>a.map(x=>`<div style="display:flex;justify-content:space-between;gap:10px"><span>• ${esc(x[0])}</span><b>${tk(x[1])}</b></div>`).join(''),
+ fzs=gp(fz,x=>x.cat),fos=gp(fo,x=>x.name),
+ fzT=fzs.reduce((x,y)=>x+y[1],0),foT=fos.reduce((x,y)=>x+y[1],0);
+ let h=`<div class="cmp">`+tbl(['নাম','বাজার ও মিল','অন্যান্য খরচ','সব মিলিয়ে'],q.map(x=>[x.n,sg(x.a),sg(x.o),sg(x.t,1)]),['মোট',sg(T('a')),sg(T('o')),sg(T('t'),1)])+`</div>`;
+ h+=`<details ${fnOpen?'open':''} ontoggle="fnOpen=this.open"><summary style="cursor:pointer;font-weight:600;margin:8px 0">💸 সব মিলিয়ে টাকা কোথায় যাবে</summary><div class="nt" style="margin-top:6px"><b>💸 মোট উঠবে (দিবেন): ${tk(D)}</b>`+(dn.length?`<div style="font-size:13px;margin:4px 0 10px">${dn.map(x=>x.n+' '+tk(-x.t)).join(' · ')}</div>`:'<div style="margin:4px 0 10px">কেউ দিবেন না</div>');
+ h+=`<b>এই টাকা যাবে যেখানে:</b>`;
+ if(pv.length)h+=`<div style="margin:6px 0 2px"><b>১) যাদের পাওনা আছে — ${tk(P)}</b></div>`+li(pv.map(x=>[x.n,x.t]));
+ if(R>0){h+=`<div style="margin:8px 0 2px"><b>${pv.length?'২':'১'}) মেস ফান্ডে — ${tk(R)}</b></div><div style="font-size:12.5px;opacity:.85;margin-bottom:4px">মেস ফান্ড থেকে যা খরচ হয়েছে তার ঘাটতি পূরণে (ফান্ডের মোট ব্যয় ${tk(fzT+foT)} − জমা ${tk(C.td)})</div>`;
+  if(fzs.length)h+=`<div style="margin-top:4px"><u>বাজার (ফান্ড থেকে) — ${tk(fzT)}</u></div>`+li(fzs);
+  if(fos.length)h+=`<div style="margin-top:4px"><u>অন্যান্য খরচ (ফান্ড থেকে) — ${tk(foT)}</u></div>`+li(fos)}
+ else if(R<0)h+=`<div style="margin:6px 0">পাওনা মেটাতে ${tk(-R)} মেস ফান্ড থেকে দেওয়া হবে।</div>`;
+ return h+`</div></details>`})()+payUI(C,ed)+`<h3>ব্যক্তিগত স্টেটমেন্ট</h3><div class="mg">${C.rows.map(r=>`<div class="mc"><div class="mh"><b>${esc(r.m.name)}</b><span class="${r.bal>=0?'pos':'neg'}">${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}</span></div><p>মিল<b>${f(r.ml)}</b></p><p>মিল খরচ<b>${tk(r.mc)}</b></p><p>অন্যান্য খরচ<b>${tk(r.share)}</b></p><p>মোট খরচ<b>${tk(r.tot)} (${pc(r.tot)})</b></p><p>জমা<b>${tk(r.dp)}</b></p><p>নিজের পকেট থেকে দিয়েছেন<b>${tk(r.bz+r.oc)}</b></p></div>`).join('')||'<div class="nt">কোনো সদস্য নেই</div>'}</div>`+`<h3>দিনভিত্তিক সারাংশ</h3>`+tbl(['তারিখ','মোট মিল','বাজার খরচ','মিল প্রতি খরচ'],dy.map(x=>[f(x.d),f(x.ml),tk(x.bz),x.ml?tk(x.bz/x.ml):'—']),['মোট',f(C.tm),tk(C.tb),tk(C.rate)+' (মোট বাজার ÷ মিল)'])+
   `<h3>খাতওয়ারি ব্যয় বিশ্লেষণ</h3>`+tbl(['খাত','টাকা','অংশ'],[...cat.map(c=>[esc(c[0]),tk(c[1]),pc(c[1])]),...C.Co.map(x=>[esc(x.name),tk(x.amt),pc(n(x.amt))])],['মোট ব্যয়',tk(tot),f(100)+'%'])+
   `<h3>সদস্যভিত্তিক ব্যয়ের অংশ</h3>${bars(C.rows.map(r=>[r.m.name,r.tot]))}
-  <div class="nt"><b>হিসাবের নিয়ম:</b><br>১) মোট খরচ = মোট বাজার + মোট জমা; মিল রেট = মোট খরচ ÷ মোট মিল<br>২) মিল খরচ = নিজের মিল × মিল রেট<br>৩) অন্যান্য খরচ = প্রতিটি অন্যান্য খরচে ওই সদস্যের অংশের যোগফল (কারো পরিমাণ হাতে দিলে বাকি টাকা অন্যদের মধ্যে সমান ভাগ)<br>৪) মোট খরচ = মিল খরচ + অন্যান্য খরচ<br>৫) ফলাফল = জমা + নিজে করা বাজার + নিজে দেওয়া খরচ − মোট খরচ<br>ধনাত্মক হলে টাকা ফেরত পাবেন, ঋণাত্মক হলে মেসকে দিতে হবে।</div><div class="sg"><div>ম্যানেজার</div><div>হিসাবরক্ষক</div><div>সদস্য প্রতিনিধি</div></div>`}
- if(ed&&['sum','members','bazar','costs','dep'].includes(k))b=hx(b);
+  <div class="nt"><b>হিসাবের নিয়ম:</b><br>১) বাজার খরচ ও জমা আলাদা। মিল রেট = মোট বাজার খরচ ÷ মোট মিল (জমা এতে ধরা হয় না, জমা শুধু সদস্যের নিজের হিসাবে যোগ হয়)<br>২) মিল খরচ = নিজের মিল × মিল রেট<br>৩) অন্যান্য খরচ = প্রতিটি অন্যান্য খরচে ওই সদস্যের অংশের যোগফল (কারো পরিমাণ হাতে দিলে বাকি টাকা অন্যদের মধ্যে সমান ভাগ)<br>৪) মোট খরচ = মিল খরচ + অন্যান্য খরচ<br>৫) ফলাফল = জমা + নিজের পকেট থেকে করা বাজার ও খরচ − মোট খরচ (“মেস ফান্ড” থেকে করা বাজার/খরচ কারও পাওনা হয় না)<br>ধনাত্মক হলে টাকা ফেরত পাবেন, ঋণাত্মক হলে মেসকে দিতে হবে।</div><div class="sg"><div>ম্যানেজার</div><div>হিসাবরক্ষক</div><div>সদস্য প্রতিনিধি</div></div>`}
+ if(ed&&['sum','members','bazar','costs','dep'].includes(k))b=hx(b).replace('class="hx"','class="hx'+(k=='sum'?' hs':k=='costs'?' hc':'')+'"');
  return `<div class="rp"><div class="lh"><div><h2><img class="lgo" src="${logo()}" alt=""> ${esc(mess())}</h2><span>মাসিক হিসাব · ${mN()}</span></div><span class="pg">${T[k]}</span></div>${b}<div class="ft">✦ Mess monitor ✦ · তৈরি: ${ds(today())}</div></div>`}
 
 function form(k){
  const sel=(e)=>`<select id="fm">${e?'<option value="">মেস ফান্ড</option>':''}${L('members').map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('')}</select>`,
  a3=`<input id="a3" type="number" inputmode="decimal" placeholder="টাকা">`,dt=dtUI(),
  m={members:`<input id="a1" placeholder="নাম"><input id="a2" placeholder="ফোন"><input id="a3" placeholder="রুম/সিট"><input id="a4" placeholder="মন্তব্য">`,
- bazar:`${dt}${sel()}<select id="a5">${CAT.map(c=>`<option>${c}</option>`).join('')}</select><input id="a2" placeholder="কী কেনা হলো">${a3}<div class="hint" style="flex:1 1 100%;margin-top:4px">⚠️ এখানে শুধু নিজের পকেটের টাকায় করা বাজার লিখুন। জমার টাকা থেকে করা বাজার এখানে লিখবেন না, ওটা “জমা”-তেই ধরা আছে, আবার লিখলে খরচ দুবার গোনা হবে।</div>`,
+ bazar:`${dt}${sel(1)}<select id="a5">${CAT.map(c=>`<option>${c}</option>`).join('')}</select><input id="a2" placeholder="কী কেনা হলো">${a3}<div class="hint" style="flex:1 1 100%;margin-top:4px">ℹ️ জমার টাকা থেকে বাজার করলে “মেস ফান্ড” রাখুন। কেউ নিজের পকেট থেকে করলে তার নাম দিন, সেটি তার পাওনা ধরা হবে। সদস্যদের দেওয়া টাকা “জমা” ট্যাবে লিখুন।</div>`,
  costs:`${dt}<input id="a2" list="bl" placeholder="খাত"><datalist id="bl"><option value="বাসা ভাড়া"><option value="বিদ্যুৎ বিল"><option value="গ্যাস বিল"><option value="পানি বিল"><option value="ওয়াইফাই"><option value="বুয়ার বেতন"></datalist>${sel(1)}<input id="a4" placeholder="নোট">${a3.replace('<input','<input oninput="spTot()"')}${spGrid()}`,
  dep:`${dt}${sel()}${a3}`}[k];
  const FH={members:['👥','নতুন সদস্য যোগ করুন','6,182,212'],bazar:['🛒','নতুন বাজার যোগ করুন','245,158,11'],costs:['💡','নতুন খরচ যোগ করুন','234,88,12'],dep:['💰','নতুন জমা যোগ করুন','14,165,233']}[k]||['','',''];
@@ -798,8 +963,8 @@ function memUI(C,ed){
  const list=fl(C.M,ed),pay=C.rows.filter(r=>r.bal>=0).reduce((a,r)=>a+r.bal,0),due=C.rows.filter(r=>r.bal<0).reduce((a,r)=>a-r.bal,0);
  const hd0=`<div class="cx-h"><div><small>মোট সদস্য</small><b>${f(C.M.length)}</b></div><div><small>মোট পাবেন</small><b>${tk(pay)}</b></div><div><small>মোট দিবেন</small><b>${tk(due)}</b></div></div>`;
  const hd=ed?sxs('👥','14,116,144','8,145,178','মোট সদস্য',f(C.M.length)+' জন','সদস্য তালিকা সব মাসে একই থাকে',[['f','📥','মোট পাবেন',tk(pay)],['d','📤','মোট দিবেন',tk(due)]])+'<h3>সদস্যদের তালিকা</h3>':hd0;
-  const cards=list.map((m,i)=>{const r=C.rows.find(x=>x.m.id==m.id)||{bal:0},sub=[m.ph?'📞 '+esc(m.ph):'',m.room?'🛏️ '+esc(m.room):''].filter(Boolean).join('  ·  ');
-  return`<div class="mb-c" style="--a:${AVC[i%AVC.length]}"><div class="mb-av" style="background:${AVC[i%AVC.length]}">${f((k=>k<0?i:k)(C.M.findIndex(x=>x.id==m.id))+1)}</div><div class="mb-i"><b>${esc(m.name)}</b>${sub?`<small>${sub}</small>`:''}${m.note?`<small>${esc(m.note)}</small>`:''}</div><div class="mb-b"><span class="${r.bal>=0?'pos':'neg'}">${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}</span>${ed?`<span class="mb-ac">${X('members',m.id,ed)[0]}</span>`:''}</div></div>`}).join('')||'<div class="nt">কোনো সদস্য নেই</div>';
+  const cards=list.map((m,i)=>{const r=C.rows.find(x=>x.m.id==m.id)||{bal:0},dl=[m.ph?'📞 '+esc(m.ph):'',m.room?'🛏️ '+esc(m.room):'',m.note?'📝 '+esc(m.note):''].filter(Boolean);
+  return`<div class="mb-c" style="--a:${AVC[i%AVC.length]}"><div class="mb-av" onclick="memV('${m.id}')" style="background:${AVC[i%AVC.length]}">${f((k=>k<0?i:k)(C.M.findIndex(x=>x.id==m.id))+1)}</div><div class="mb-i" onclick="memV('${m.id}')"><b>${esc(m.name)}</b></div><div class="mb-b"><span class="${r.bal>=0?'pos':'neg'}">${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}</span>${ed?`<span class="mb-ac"><button class="x" onclick="del('members','${m.id}',this)">✕</button></span>`:''}</div></div>`}).join('')||'<div class="nt">কোনো সদস্য নেই</div>';
  return hd+cards+`<div class="nt">সদস্য তালিকা সব মাসে একই থাকে। কাউকে মুছলে তার পুরোনো এন্ট্রিতে নামের জায়গায় "—" দেখাবে।</div>`}
 
 const dist=(T,k)=>{const b=Math.floor(T/k),r=T-b*k;return Array.from({length:k},(_,i)=>(b+(i<r?1:0))/100)};
@@ -826,16 +991,16 @@ function costUI(C,ed,N){
  const list=fl(C.Co,ed);
  const hd0=`<div class="cx-h"><div><small>মোট খরচ</small><b>${tk(C.bt)}</b></div><div><small>মোট এন্ট্রি</small><b>${f(C.Co.length)}</b></div><div><small>জনপ্রতি গড়</small><b>${tk(C.share)}</b></div></div>`;
  const cards0=list.map(x=>`<div class="cx-c"><div class="cx-t"><div style="min-width:0"><b>${esc(x.name)}</b><small>${[x.sp?'আলাদা ভাগ':'সমান ভাগ',x.m?'পরিশোধ: '+esc(nm(x.m)):'',x.note?esc(x.note):''].filter(Boolean).join(' · ')}</small></div><div class="cx-r"><span class="cx-a">${tk(x.amt)}</span>${ed?`<span class="cx-ac">${X('costs',x.id,ed)[0]}</span>`:''}</div></div></div>`).join('')||'<div class="nt">কোনো খরচ নেই</div>';
-  const hd=ed?sxs('💡','194,65,12','234,88,12','মোট অন্যান্য খরচ',tk(C.bt),f(C.Co.length)+'টি এন্ট্রি',[['c','👥','জনপ্রতি গড়',tk(C.share)],['d','🧑‍🤝‍🧑','সদস্য',f(C.M.length)+' জন']])+'<h3>খরচের তালিকা</h3>':hd0;
+  const hd=ed?sxs2('💡','194,65,12','234,88,12','মোট অন্যান্য খরচ',tk(C.bt),f(C.Co.length)+'টি এন্ট্রি',[['c','👥','জনপ্রতি গড়',tk(C.share)],['d','🧑‍🤝‍🧑','সদস্য',f(C.M.length)+' জন']])+'<h3>খরচের তালিকা</h3>':hd0;
   const cards=ed?(list.map(x=>en(ci(x.name),'234,88,12',esc(x.name),[ds(x.d),x.sp?'আলাদা ভাগ':'সমান ভাগ',x.m?'পরিশোধ: '+esc(nm(x.m)):'',x.note?esc(x.note):''].filter(Boolean).join(' · '),tk(x.amt),X('costs',x.id,ed)[0])).join('')||'<div class="py-empty">💡<br>এখনো কোনো খরচ নেই</div>'):cards0;
  const mem=`<h3>👥 জনপ্রতি অন্যান্য খরচ</h3>${bars(C.rows.map(r=>[r.m.name,r.share]))}`;
  const mx=`<h3>✏️ জনপ্রতি আলাদা হিসাব${ed?' (ঘরে লিখে এডিট করুন)':''}</h3><div style="overflow-x:auto"><table><thead><tr><th>খাত</th>${C.M.map(m=>`<th>${esc(m.name)}</th>`).join('')}<th>মোট</th>${ed?'<th></th>':''}</tr></thead><tbody>${C.Co.map(x=>`<tr><td>${esc(x.name)}</td>${C.M.map(m=>{const v=Math.round(shOf(x,m,N)*100)/100;return `<td>${ed?`<input class="cxi" type="number" inputmode="decimal" min="0" step="any" value="${v||''}" placeholder="০" onchange="setSp('${x.id}','${m.id}',this.value)">`:f(v)}</td>`}).join('')}<td><b>${f(x.amt)}</b></td>${ed?`<td><button class="x" title="সমান ভাগ করুন" onclick="eqCost('${x.id}')">⚖️</button></td>`:''}</tr>`).join('')||`<tr><td colspan="${C.M.length+3}" class="em">কোনো তথ্য নেই</td></tr>`}</tbody><tfoot><tr><td>মোট</td>${C.rows.map(r=>`<td>${f(r.share)}</td>`).join('')}<td>${f(C.bt)}</td>${ed?'<td></td>':''}</tr></tfoot></table></div>`;
  return hd+cards+mem+mx+`<div class="nt">ডিফল্টে প্রতিটি খরচ সবার মধ্যে সমান ভাগ হয়। উপরের টেবিলের যেকোনো সদস্যের ঘরে পরিমাণ লিখলে মোট টাকা ঠিক রেখে বাকি টাকা অন্য সদস্যদের মধ্যে সমানভাবে ভাগ হয়ে যাবে। ⚖️ চাপলে ওই খরচ আবার সমান ভাগ হবে। কেউ নিজের পকেট থেকে দিলে পরিশোধকারী হিসেবে তার নাম দিন, সেটি তার জমা ধরা হবে।</div>`}
 function eqCost(id){const x=S.c.costs[id];if(!x)return;const{sp,mn,...r}=x;put('costs',id,r);$('#view').innerHTML=R('costs',true);toast('সমান ভাগ করা হয়েছে ✓')}
 
-function dtUI(){const t=today().split('-'),Y=+t[0],o=(a,b,s,l)=>{let h='';for(let i=a;i<=b;i++)h+=`<option value="${i}"${i==s?' selected':''}>${bd(i,l)}</option>`;return h},st='style="flex:1 1 0;min-width:0" onchange="dtSync()"';
- return`<div style="flex:1 1 220px;display:flex;gap:4px;align-items:center"><select id="a1d" ${st} aria-label="দিন">${o(1,31,+t[2],2)}</select><span>/</span><select id="a1m" ${st} aria-label="মাস">${o(1,12,+t[1],2)}</select><span>/</span><select id="a1y" ${st} aria-label="সাল">${o(Y-3,Y+1,Y,4)}</select><input id="a1" type="hidden" value="${today()}"></div>`}
-function dtSync(){const d=$('#a1d'),m=$('#a1m'),y=$('#a1y');if(!d||!m||!y)return;const mx=new Date(+y.value,+m.value,0).getDate();if(+d.value>mx)d.value=mx;const p=v=>String(v).padStart(2,'0');$('#a1').value=y.value+'-'+p(m.value)+'-'+p(d.value)}
+function dtUI(){const t=today().split('-'),Y=+t[0],MN=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'],o=(a,b,s,l,nmf)=>{let h='';for(let i=a;i<=b;i++)h+=`<option value="${i}"${i==s?' selected':''}>${nmf?nmf(i):bd(i,l)}</option>`;return h},st='onchange="dtSync()"';
+ return`<div class="dtp"><div class="dtp-i"><em id="a1w">${['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'][new Date(+t[0],+t[1]-1,+t[2]).getDay()]}</em><b id="a1n">${bd(+t[2],2)}</b></div><label><small>দিন</small><select id="a1d" ${st} aria-label="দিন">${o(1,31,+t[2],2)}</select></label><label class="dtp-m"><small>মাস</small><select id="a1m" ${st} aria-label="মাস">${o(1,12,+t[1],2,i=>MN[i-1])}</select></label><label><small>বছর</small><select id="a1y" ${st} aria-label="সাল">${o(Y-3,Y+1,Y,4)}</select></label><input id="a1" type="hidden" value="${today()}"></div>`}
+function dtSync(){const d=$('#a1d'),m=$('#a1m'),y=$('#a1y');if(!d||!m||!y)return;const mx=new Date(+y.value,+m.value,0).getDate();if(+d.value>mx)d.value=mx;const p=v=>String(v).padStart(2,'0');$('#a1').value=y.value+'-'+p(m.value)+'-'+p(d.value);const w=$('#a1w'),nn=$('#a1n');if(w){w.textContent=['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি'][new Date(+y.value,+m.value-1,+d.value).getDay()];nn.textContent=bd(d.value,2)}}
 function dtLoad(v){const d=$('#a1d'),m=$('#a1m'),y=$('#a1y');if(!d||!v)return;const p=String(v).slice(0,10).split('-').map(Number);if(p.length<3||!p[0])return;
  if(![...y.options].some(o=>+o.value==p[0])){const o=document.createElement('option');o.value=p[0];o.textContent=bd(p[0],4);y.appendChild(o)}
  y.value=p[0];m.value=p[1];d.value=p[2];dtSync()}
@@ -854,7 +1019,7 @@ function memRep(id){const C=calc(),r=C.rows.find(x=>x.m.id==id);if(!r)return'<di
  return`<div class="rp"><div class="lh"><div><h2><img class="lgo" src="${logo()}" alt=""> ${esc(mess())}</h2><span>${esc(r.m.name)} · ${mN()}</span></div><span class="pg">ব্যক্তিগত হিসাব</span></div><div class="st"><div>মিল<b>${f(r.ml)}</b></div><div>মিল খরচ<b>${tk(r.mc)}</b></div><div>অন্যান্য খরচ<b>${tk(r.share)}</b></div><div>জমা<b>${tk(r.dp)}</b></div><div>ফলাফল<b class="${r.bal>=0?'pos':'neg'}">${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}</b></div><div>এখনো বাকি${remT(r.rem)}</div></div><h3>দেনা-পাওনার লেনদেন</h3>${tbl(['তারিখ','কে দিলেন','কাকে দিলেন','টাকা'],C.Py.filter(x=>x.from==id||x.to==id).map(x=>[ds(x.d),esc(who(x.from)),esc(who(x.to)),f(x.amt)]))}<h3>মিল</h3>${tbl(['তারিখ','মিল','খরচ'],ml,['মোট',f(r.ml),tk(r.mc)])}<h3>জমা</h3>${tbl(['তারিখ','টাকা'],C.Dp.filter(x=>x.m==id).map(x=>[ds(x.d),f(x.amt)]),['মোট',f(r.dp)])}<h3>বাজার</h3>${tbl(['তারিখ','বিবরণ','টাকা'],C.Bz.filter(x=>x.m==id).map(x=>[ds(x.d),esc(x.item),f(x.amt)]),['','মোট',f(r.bz)])}</div>`}
 function csv(){const C=calc(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',r=[['মেস',mess(),'মাস',S.month],[],['সদস্য','মিল','মিল খরচ','অন্যান্য খরচ','মোট খরচ','জমা','বাজার করেছেন','খরচ দিয়েছেন','ব্যালেন্স'],...C.rows.map(x=>[x.m.name,x.ml,x.mc.toFixed(2),x.share.toFixed(2),x.tot.toFixed(2),x.dp,x.bz,x.oc,x.bal.toFixed(2)]),[],['তারিখ',...C.M.map(m=>m.name)]];
  for(let d=1;d<=C.D;d++)r.push([S.month+'-'+String(d).padStart(2,'0'),...C.M.map(m=>mv(d,m.id))]);
- r.push([],['বাজার'],['তারিখ','কে','খাত','বিবরণ','টাকা'],...C.Bz.map(x=>[x.d,nm(x.m),x.cat,x.item,x.amt]),[],['জমা'],['তারিখ','সদস্য','টাকা'],...C.Dp.map(x=>[x.d,nm(x.m),x.amt]),[],['অন্যান্য খরচ'],['তারিখ','খাত','পরিশোধ','নোট','টাকা','সদস্যভিত্তিক ভাগ'],...C.Co.map(x=>[x.d,x.name,x.m?nm(x.m):'মেস ফান্ড',x.note,x.amt,x.sp?Object.keys(x.sp).map(i=>nm(i)+': '+x.sp[i]).join('; '):'সমান ভাগ']));
+ r.push([],['বাজার'],['তারিখ','কে','খাত','বিবরণ','টাকা'],...C.Bz.map(x=>[x.d,x.m?nm(x.m):'মেস ফান্ড',x.cat,x.item,x.amt]),[],['জমা'],['তারিখ','সদস্য','টাকা'],...C.Dp.map(x=>[x.d,nm(x.m),x.amt]),[],['অন্যান্য খরচ'],['তারিখ','খাত','পরিশোধ','নোট','টাকা','সদস্যভিত্তিক ভাগ'],...C.Co.map(x=>[x.d,x.name,x.m?nm(x.m):'মেস ফান্ড',x.note,x.amt,x.sp?Object.keys(x.sp).map(i=>nm(i)+': '+x.sp[i]).join('; '):'সমান ভাগ']));
  r.push([],['দেনা-পাওনার লেনদেন'],['তারিখ','কে দিলেন','কাকে দিলেন','টাকা','মাধ্যম','মন্তব্য'],...C.Py.map(x=>[x.d,who(x.from),who(x.to),x.amt,x.way,x.note]),[],['সদস্য','দিয়েছেন','পেয়েছেন','বাকি (ঋণাত্মক = দিবেন)'],...C.rows.map(x=>[x.m.name,x.gv,x.got,x.rem]));
  sv(`mess-${S.month}.csv`,new Blob(['\ufeff'+r.map(a=>a.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}))}
 let sel=null;
@@ -866,7 +1031,7 @@ function allD(v){L('members').forEach(m=>{const k=dd()+'_'+m.id;if(v>0)put('meal
 function copyPrev(){const d=dd();if(d<2)return toast('আগের দিন নেই');L('members').forEach(m=>{const v=mv(d-1,m.id),k=d+'_'+m.id;if(v>0)put('meals',k,{v});else if(S.c.meals[k])rm('meals',k)});rv();toast('আগের দিনের মতো বসেছে ✓')}
 function mvDay(x){const d=Math.min(dim(),Math.max(1,dd()+x));sel=S.month+'-'+String(d).padStart(2,'0');rv()}
 function pickDay(v){if(v&&v.slice(0,7)==S.month){sel=v;rv()}}
-let hideN=false,mOpen=true,mmOpen=false;
+let hideN=false,mOpen=true,mmOpen=false,bmOpen=false,fnOpen=false;
 function monthT(C){const rows=[];for(let d=1;d<=C.D;d++){const dk=S.month+'-'+String(d).padStart(2,'0');let t=0;
  const cs=C.M.map(m=>{const v=mv(d,m.id);t+=v;return`<td><input type="number" step="0.5" min="0" inputmode="decimal" value="${v||''}" placeholder="·" onchange="setD('${m.id}',this.value,${d})"></td>`}).join('');
  rows.push(`<tr class="${d==dd()?'sel':''}"><td onclick="pickDay('${dk}')" style="cursor:pointer;font-weight:600">${f(d)}</td>${cs}<td><b>${f(t)}</b></td><td style="white-space:nowrap"><button class="x" onclick="fillDay(${d},1)">+১</button> <button class="x" onclick="fillDay(${d},2)">+২</button> <button class="x" onclick="fillDay(${d},0.5)">+০.৫</button> <button class="x" onclick="clrDay(${d},this)">🗑</button></td></tr>`)}
@@ -914,7 +1079,7 @@ function jm(){const v=today().slice(0,7);$('#mon').value=v;chM(v)}
 function tth(){const h=document.documentElement,d=h.getAttribute('data-theme')?h.getAttribute('data-theme')=='dark':matchMedia('(prefers-color-scheme:dark)').matches,x=d?'light':'dark';h.setAttribute('data-theme',x);try{localStorage.setItem('messTheme',x)}catch(e){}}
 try{const t=localStorage.getItem('messTheme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
 function copySum(){const C=calc();if(!C.M.length)return toast('আগে সদস্য যোগ করুন');
- const t=`🍽️ ${mess()} — ${mN()}\nমোট বাজার: ${tk(C.tb)} | মোট জমা: ${tk(C.td)} | মোট খরচ: ${tk(C.tc)} | মোট মিল: ${f(C.tm)} | মিল রেট: ${tk(C.rate)}\n\n`+C.rows.map(r=>`${r.m.name}: ${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}`).join('\n');
+ const t=`🍽️ ${mess()} — ${mN()}\nমোট বাজার: ${tk(C.tb)} | মেস ফান্ডে জমা: ${tk(C.td)} | মোট মিল: ${f(C.tm)} | মিল রেট: ${tk(C.rate)}\n\n`+C.rows.map(r=>`${r.m.name}: ${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}`).join('\n');
  const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'কপি হয়েছে ✓':'কপি করা যায়নি')};
  try{navigator.clipboard.writeText(t).then(()=>toast('কপি হয়েছে ✓'),fb)}catch(e){fb()}}
 const PATH_RE=/^(members|cfg|(meals|bazar|costs|dep|pay)_\d{4}-\d{2})$/;
@@ -969,15 +1134,46 @@ async function driveRestore(){
   await applyBackup(await(await gapi('drive/v3/files/'+f.id+'?alt=media')).json())}catch(e){toast('Drive থেকে আনা যায়নি ('+(e.code||e.message)+')')}}
 // অনুমতি সচল থাকা অবস্থায় (প্রায় ১ ঘণ্টা) পরিবর্তনের ১ মিনিট পর নিজে ব্যাকআপ হয়
 function autoDrive(){if(!gTok||Date.now()>=gExp)return;clearTimeout(adT);adT=setTimeout(()=>{if(gTok&&Date.now()<gExp&&DB)driveUpload().catch(()=>{})},60000)}
+
+
+/* ===== সদস্য প্রোফাইল (নামে ক্লিক) ===== */
+function memV(id){
+ const C=calc(),i=C.M.findIndex(x=>x.id==id),m=C.M[i],r=C.rows.find(x=>x.m.id==id);if(!m||!r)return;
+ const col=AVC[i%AVC.length],
+ dr=(ic,l,v)=>`<div class="mpv-r"><i>${ic}</i><span>${l}</span><b>${v}</b></div>`,
+ det=[m.ph?dr('📞','ফোন',`<a href="tel:${esc(m.ph)}">${esc(m.ph)}</a>`):'',m.room?dr('🛏️','রুম / সিট',esc(m.room)):'',m.note?dr('📝','মন্তব্য',esc(m.note)):''].filter(Boolean).join('');
+ $('#memVBody').innerHTML=`<div class="mpv-h" style="--a:${col}"><div class="mpv-av" style="background:${col}">${f(i+1)}</div><div class="mpv-n">${esc(m.name)}</div><small>সদস্য নং ${f(i+1)}</small></div>
+ ${det?`<div class="mpv-d">${det}</div>`:''}
+ <div class="mpv-t">${mN()} মাসের হিসাব</div>
+ <div class="mpv-g"><div><small>মিল</small><b>${f(r.ml)}</b></div><div><small>মিল খরচ</small><b>${tk(r.mc)}</b></div><div><small>মেস ফান্ডে জমা</small><b>${tk(r.dp)}</b></div><div class="${r.bal>=0?'pos':'neg'}"><small>${r.bal>=0?'পাবেন':'দিবেন'}</small><b>${tk(Math.abs(r.bal))}</b></div></div>
+ <div class="mpv-a"><button onclick="closeModal('memVModal');dlPdf(['m:${m.id}'])">📄 PDF</button><button onclick="closeModal('memVModal');editE('members','${m.id}')">✎ এডিট</button></div>`;
+ openModal('memVModal')}
+/* ===== বাজার ভাউচার ===== */
+let BV=null;
+const fbl=C=>C.fb>=0?'মেস ফান্ডে অবশিষ্ট':'মেস ফান্ডে ঘাটতি (বেশি খরচ)',fbv=C=>tk(Math.abs(C.fb));
+const bzGroups=l=>{const g={};l.forEach(x=>{const k=x.m||'';(g[k]=g[k]||[]).push(x)});return Object.entries(g).map(([k,a])=>({k,a,t:sum(a)})).sort((p,q)=>q.t-p.t)};
+function bzVoucher(key,ed){
+ const C=calc(),l=C.Bz.filter(x=>(x.m||'')==key),who=key?nm(key):'মেস ফান্ড',tot=sum(l);
+ const rows=l.map((x,i)=>`<div class="bv-r"><div class="bv-n">${f(i+1)}</div><div class="bv-t"><b>${esc(x.item||x.cat||'—')}</b><span>${ds(x.d)||'—'}${x.item&&x.cat?' · '+esc(x.cat):''}</span></div><div class="bv-a">${tk(x.amt)}</div>${ed?`<div class="bv-ac"><button class="bv-b" aria-label="সম্পাদনা" onclick="closeModal('bzVModal');editE('bazar','${x.id}')">✎</button><button class="bv-b d" aria-label="মুছুন" onclick="bzDel('${x.id}',this)">✕</button></div>`:''}</div>`).join('');
+ return `<div class="bv${ed?' ed':''}"><div class="bv-in"><div class="bv-h"><div class="bv-lg"><img src="${logo()}" alt=""></div><div class="bv-hn"><h2>${esc(mess())}</h2><span>বাজার ভাউচার <i>${mN()}</i></span></div></div>
+<div class="bv-hero"><small>মোট বাজার</small><strong>${tk(tot)}</strong></div>
+<div class="bv-info"><div>${key?'🧑 বাজারকারী':'🏦 খাত'}<b>${esc(who)}</b></div><div>🧾 মোট এন্ট্রি<b>${f(l.length)}টি</b></div></div>
+<div class="bv-tb"><div class="bv-th"><div style="text-align:center">#</div><div>কী কেনা হলো</div><div style="text-align:right">টাকা</div>${ed?'<div></div>':''}</div>${l.length?rows:'<div class="bv-em">কোনো তথ্য নেই</div>'}
+<div class="bv-tot"><span>সর্বমোট</span><b>${tk(tot)}</b></div></div>
+<div class="bv-sg"><div>${key?esc(who):'ম্যানেজার'}</div><div>হিসাবরক্ষক</div></div></div></div>`}
+function bzV(key){BV=key;$('#bzVTitle').textContent='🧾 '+(key?nm(key):'মেস ফান্ড')+' — বাজার ভাউচার';$('#bzVBody').innerHTML=bzVoucher(key,true);openModal('bzVModal')}
+function bzDel(id,b){del('bazar',id,b);if(!S.c.bazar[id]){if(S.c.bazar&&Object.values(S.c.bazar).some(x=>(x.m||'')==BV))bzV(BV);else closeModal('bzVModal')}}
+async function bzImg(){if(BV==null)return;toast('ছবি তৈরি হচ্ছে…');
+ try{const c=await cap('v:'+BV),b=await new Promise(r=>c.toBlob(r,'image/png'));await sv(('bazar-'+(BV?nm(BV):'mess-fund')+'-'+S.month+'.png').replace(/\s+/g,'-'),b)}catch(e){toast('ছবি তৈরি করা যায়নি')}}
 async function cap(k){
  await (document.fonts&&document.fonts.ready);
- const box=$('#cap');box.innerHTML=k.startsWith('m:')?memRep(k.slice(2)):R(k,false);
+ const box=$('#cap');box.innerHTML=k.startsWith('m:')?memRep(k.slice(2)):k.startsWith('v:')?bzVoucher(k.slice(2),false):R(k,false);box.querySelectorAll('details').forEach(d=>d.open=true);
  let brk=[];const el0=box.firstElementChild;let SC=3;const h0=el0.scrollHeight||1000;while(SC>1.5&&794*SC*h0*SC>12e6)SC-=.25;
  try{const c=await html2canvas(box.firstElementChild,{scale:SC,backgroundColor:'#fff',onclone:d=>{
    d.documentElement.setAttribute('data-theme','light');
    const cp=d.getElementById('cap');cp.style.cssText='position:absolute;left:0;top:0;width:794px';
    try{const root=cp.firstElementChild,r0=root.getBoundingClientRect().top;
-    const els=[...root.querySelectorAll('tr,h3,.mc,.nt,.bx,.sg,.st,.hl,.lh,.ex')].map(e=>{const r=e.getBoundingClientRect();return{t:(r.top-r0)*SC,b:(r.bottom-r0)*SC,e}});
+    const els=[...root.querySelectorAll('tr,h3,.mc,.nt,.bx,.sg,.st,.hl,.lh,.ex,.bv-r,.bv-hero,.bv-info,.bv-tot,.bv-sg,.bv-h')].map(e=>{const r=e.getBoundingClientRect();return{t:(r.top-r0)*SC,b:(r.bottom-r0)*SC,e}});
     const cand=new Set();els.forEach(o=>{cand.add(Math.round(o.t));cand.add(Math.round(o.b))});
     const heads=els.filter(o=>o.e.tagName=='H3'||(o.e.tagName=='TR'&&o.e.parentNode.tagName=='THEAD'));
     brk=[...cand].filter(p=>!els.some(o=>o.t<p-2&&o.b>p+2)&&!heads.some(o=>Math.abs(o.b-p)<6)).sort((x,y)=>x-y)}catch(e){brk=[]}}});
@@ -1053,7 +1249,7 @@ function dlg(msg,def){return new Promise(res=>{const o=document.createElement('d
 async function renameMess(){const v=await dlg('মেসের নাম',mess());if(v!==null&&v.trim()){put('cfg','main',{...(S.c.cfg.main||{}),mess:v.trim()});refresh()}}
 function openModal(id){if(id=='shareModal'){$('#shTxt').value=shareText();$('#shLink').value=location.href.split('#')[0]}$('#'+id).classList.add('on')}
 function closeModal(id){$('#'+id).classList.remove('on')}
-function shareText(){const C=calc(),t=C.tb+C.bt;return `🍽️ *${mess()}*\n📅 ${mN()}\n━━━━━━━━━━\n🛒 মোট বাজার: ${tk(C.tb)}\n💰 মোট জমা: ${tk(C.td)}\n🧮 *মোট খরচ (বাজার + জমা): ${tk(C.tc)}*\n🍽️ মোট মিল: ${f(C.tm)}\n📊 *মিল রেট: ${tk(C.rate)}*\n💡 অন্যান্য খরচ: ${tk(C.bt)}\n🧾 মোট ব্যয়: ${tk(t)}\n━━━━━━━━━━\n📋 *সদস্যদের হিসাব:*\n`+(C.rows.map((r,i)=>`${f(i+1)}. *${r.m.name}*: মিল ${f(r.ml)} | খরচ ${tk(r.tot)} | জমা ${tk(r.dp)} ➔ ${r.bal>=0?'✅ পাবেন ':'❗ দিবেন '}${tk(Math.abs(r.bal))}${r.gv||r.got?' (এখনো বাকি: '+(r.rem<0?'দিবেন '+tk(-r.rem):r.rem>0?'পাবেন '+tk(r.rem):'নেই')+')':''}`).join('\n')||'কোনো সদস্য নেই')}
+function shareText(){const C=calc(),t=C.tb+C.bt;return `🍽️ *${mess()}*\n📅 ${mN()}\n━━━━━━━━━━\n🛒 মোট বাজার: ${tk(C.tb)}\n👥 সদস্যরা বাজার করেছেন: ${tk(C.mb)}\n🏦 মেস ফান্ড থেকে বাজার: ${tk(C.tb-C.mb)}\n⚖️ ${fbl(C)}: ${fbv(C)}\n💰 মেস ফান্ডে জমা: ${tk(C.td)}\n🍽️ মোট মিল: ${f(C.tm)}\n📊 *মিল রেট: ${tk(C.rate)}*\n💡 অন্যান্য খরচ: ${tk(C.bt)}\n🧾 মোট ব্যয়: ${tk(t)}\n━━━━━━━━━━\n📋 *সদস্যদের হিসাব:*\n`+(C.rows.map((r,i)=>`${f(i+1)}. *${r.m.name}*: মিল ${f(r.ml)} | খরচ ${tk(r.tot)} | জমা ${tk(r.dp)} ➔ ${r.bal>=0?'✅ পাবেন ':'❗ দিবেন '}${tk(Math.abs(r.bal))}${r.gv||r.got?' (এখনো বাকি: '+(r.rem<0?'দিবেন '+tk(-r.rem):r.rem>0?'পাবেন '+tk(r.rem):'নেই')+')':''}`).join('\n')||'কোনো সদস্য নেই')}
 function copyT(t,m){const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?m:'কপি করা যায়নি')};try{navigator.clipboard.writeText(t).then(()=>toast(m),fb)}catch(e){fb()}}
 function shareCopy(){copyT($('#shTxt').value,'টেক্সট কপি হয়েছে ✓')}
 function shareCopyLink(){copyT($('#shLink').value,'লিংক কপি হয়েছে ✓')}
