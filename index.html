@@ -803,20 +803,20 @@ function rm(k,id){
 const DEFLOGO=(document.querySelector('.hero .lg img')||{}).src||'';
 const logo=()=>{const l=(S.c.cfg.main||{}).logo;return typeof l=='string'&&/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(l)?l:DEFLOGO};
 function syncLogo(){const i=$('#lgb img'),r=$('#lgr');if(i)i.src=logo();if(r)r.style.display=(S.c.cfg.main||{}).logo?'block':'none'}
-function pickLogo(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+function pickLogo(inp){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;if(!isAdm())return toast('শুধু অ্যাডমিন লোগো বদলাতে পারেন');
  if(!/^image\//.test(f.type))return toast('ছবি ফাইল বেছে নিন');
  const im=new Image(),u=URL.createObjectURL(f);
  im.onload=()=>{try{const z=192,c=document.createElement('canvas');c.width=c.height=z;const x=c.getContext('2d'),m=Math.min(im.width,im.height);
   x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);
   put('cfg','main',{logo:c.toDataURL('image/png')},true);refresh();syncLogo();toast('লোগো পরিবর্তন হয়েছে ✓')}catch(e){toast('লোগো দেওয়া যায়নি')}URL.revokeObjectURL(u)};
  im.onerror=()=>{URL.revokeObjectURL(u);toast('ছবি পড়া যায়নি')};im.src=u}
-function lgMenu(e){e.stopPropagation();const m=$('#lgm');m.style.display=m.style.display=='none'?'flex':'none'}
+function lgMenu(e){e.stopPropagation();if(!isAdm()){toast('শুধু অ্যাডমিন লোগো বদলাতে পারেন');return}const m=$('#lgm');m.style.display=m.style.display=='none'?'flex':'none'}
 function lgHide(){const m=$('#lgm');if(m)m.style.display='none'}
 function lgPick(){lgHide();$('#lgf').click()}
 function lgReset(){lgHide();resetLogo()}
 document.addEventListener('click',e=>{if(!e.target.closest('#lgm'))lgHide()});
-function resetLogo(){const o={...(S.c.cfg.main||{})};delete o.logo;put('cfg','main',o);refresh();syncLogo();toast('ডিফল্ট লোগো ফিরে এসেছে ✓')}
-let st;const setMess=v=>{clearTimeout(st);st=setTimeout(()=>put('cfg','main',{mess:v},true),500)};
+function resetLogo(){if(!isAdm())return toast('শুধু অ্যাডমিন লোগো বদলাতে পারেন');const o={...(S.c.cfg.main||{})};delete o.logo;put('cfg','main',o);refresh();syncLogo();toast('ডিফল্ট লোগো ফিরে এসেছে ✓')}
+let st;const setMess=v=>{if(!isAdm())return;clearTimeout(st);st=setTimeout(()=>put('cfg','main',{mess:v},true),500)};
 async function init(){
  try{DB=window.claude?await claude.use('db'):null}catch(e){DB=null}
  if(!DB&&FB.apiKey){$('#auth').style.display='flex';if(await fbInit())return;$('#ae').textContent='সার্ভার লোড হয়নি। ইন্টারনেট চালু করে পেজটি রিলোড দিন।';$('#bd').textContent='সংযোগ নেই';return}
@@ -846,7 +846,7 @@ let MID=null,ME=null,FS=null,MESSDOC=null,ACC={},unM=null,unA=null;
 const isAdm=()=>!FBM||!!(MESSDOC&&ME&&(MESSDOC.roles||{})[ME.uid]=='admin');
 const ADM_MSG='শুধু অ্যাডমিন সদস্য যোগ/এডিট/বাদ দিতে পারেন';
 const admOnly=()=>{if(isAdm())return true;toast('শুধু অ্যাডমিন ব্যাকআপ ও রিস্টোর করতে পারেন');return false};
-function syncAdm(){const a=isAdm();document.querySelectorAll('[data-adm]').forEach(e=>{e.style.display=a?'':'none'})}
+function syncAdm(){const a=isAdm();const mi=$('#mess');if(mi)mi.readOnly=!a;const lb=$('#lgb');if(lb)lb.style.opacity=a?'':'.85';document.querySelectorAll('[data-adm]').forEach(e=>{e.style.display=a?'':'none'})}
 const genCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8));return Array.from(r,x=>A[x%32]).join('')};
 function stopMess(){if(unM){unM();unM=null}if(unA){unA();unA=null}}
 function showSetup(){$('#bd').textContent='মেস বাছাই করুন';$('#acb').style.display='none';$('#setup').style.display='flex'}
@@ -1480,7 +1480,7 @@ async function dlPdf(ks){toast('PDF তৈরি হচ্ছে…');
   await sv(ks.length>1?`mess-${S.month}-full.pdf`:`mess-${S.month}-${ks[0].replace(':','-')}.pdf`,pdf.output('blob'))}catch(e){toast('PDF তৈরি করা যায়নি')}}
 
 function dlg(msg,def){return new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';const p=def!==undefined;o.innerHTML='<div class="fm" style="display:block;max-width:340px;width:100%;margin:0"><p style="margin:0 0 10px;font-weight:600"></p>'+(p?'<input style="width:100%;margin-bottom:10px">':'')+'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="no">বাতিল</button><button class="pr ok">ঠিক আছে</button></div></div>';o.querySelector('p').textContent=msg;const i=o.querySelector('input');if(i)i.value=def;const fin=v=>{o.remove();res(v)};o.querySelector('.no').onclick=()=>fin(p?null:false);o.querySelector('.ok').onclick=()=>fin(p?i.value:true);o.onclick=e=>{if(e.target===o)fin(p?null:false)};o.onkeydown=e=>{if(e.key==='Escape')fin(p?null:false);else if(e.key==='Enter'&&p)fin(i.value)};document.body.appendChild(o);if(i)i.focus()})}
-async function renameMess(){const v=await dlg('মেসের নাম',mess());if(v!==null&&v.trim()){put('cfg','main',{mess:v.trim()},true);refresh()}}
+async function renameMess(){if(!isAdm())return toast('শুধু অ্যাডমিন মেসের নাম বদলাতে পারেন');const v=await dlg('মেসের নাম',mess());if(v!==null&&v.trim()){put('cfg','main',{mess:v.trim()},true);refresh()}}
 function openModal(id){if(id=='shareModal'){$('#shTxt').value=shareText();$('#shLink').value=location.href.split('#')[0]}$('#'+id).classList.add('on')}
 function closeModal(id){$('#'+id).classList.remove('on')}
 function shareText(){const C=calc(),t=C.tb+C.bt;return `🍽️ *${mess()}*\n📅 ${mN()}\n━━━━━━━━━━\n🛒 মোট বাজার: ${tk(C.tb)}\n👥 সদস্যরা বাজার করেছেন: ${tk(C.mb)}\n🏦 মেস ফান্ড থেকে বাজার: ${tk(C.tb-C.mb)}\n⚖️ ${fbl(C)}: ${fbv(C)}\n💰 মেস ফান্ডে জমা: ${tk(C.td)}\n🍽️ মোট মিল: ${f(C.tm)}\n📊 *মিল রেট: ${tk(C.rate)}*\n💡 অন্যান্য খরচ: ${tk(C.bt)}\n🧾 মোট ব্যয়: ${tk(t)}\n━━━━━━━━━━\n📋 *সদস্যদের হিসাব:*\n`+(C.rows.map((r,i)=>`${f(i+1)}. *${r.m.name}*: মিল ${f(r.ml)} | খরচ ${tk(r.tot)} | জমা ${tk(r.dp)} ➔ ${r.bal>=0?'✅ পাবেন ':'❗ দিবেন '}${tk(Math.abs(r.bal))}${r.gv||r.got?' (এখনো বাকি: '+(r.rem<0?'দিবেন '+tk(-r.rem):r.rem>0?'পাবেন '+tk(r.rem):'নেই')+')':''}`).join('\n')||'কোনো সদস্য নেই')}
