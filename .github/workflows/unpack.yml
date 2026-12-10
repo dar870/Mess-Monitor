@@ -1,0 +1,24 @@
+name: Unpack update
+on: workflow_dispatch
+permissions:
+  contents: write
+  pages: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip into the site folder
+        run: |
+          if [ -f index.html ]; then D=.; else D=$(dirname "$(find . -name index.html -not -path './.git/*' | head -1)"); fi
+          echo "Site folder: $D"
+          unzip -o mess-app.zip -x README.md -d "$D"
+          rm mess-app.zip
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Update app files" && git push
+      - name: Ask Pages to rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || true
