@@ -1700,7 +1700,7 @@ let pend={};const mv=(d,id)=>{const k=d+'_'+id;return k in pend?pend[k]:n((S.c.m
 const dim=()=>{const[y,m]=S.month.split('-').map(Number);return new Date(y,m,0).getDate()};
 const mN=()=>{try{return new Date(S.month+'-01').toLocaleDateString('bn-BD',{month:'long',year:'numeric',timeZone:'UTC'})}catch(e){return S.month}};
 const bd=(v,l)=>new Intl.NumberFormat('bn-BD',{useGrouping:false,minimumIntegerDigits:l||2}).format(+v),ds=d=>{if(!d)return'';const p=String(d).slice(0,10).split('-');return p.length<3?'':bd(p[2])+'/'+bd(p[1])+'/'+bd(p[0],4)};
-const today=()=>isoL().slice(0,10),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const today=()=>isoL().slice(0,10),uid=()=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',r=crypto.getRandomValues(new Uint8Array(20));return Array.from(r,x=>A[x%62]).join('')};
 const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2800)};
 const fl=(a,ed)=>{if(!ed||!flt)return a;const q=flt.toLowerCase();return a.filter(x=>[x.name,x.item,x.note,x.cat,x.ph,x.room,x.m?nm(x.m):''].join(' ').toLowerCase().includes(q))};
 const mess=()=>(S.c.cfg.main||{}).mess||'আমাদের মেস';
@@ -1840,7 +1840,7 @@ function resetPw(){const e=$('#em').value.trim();$('#ae').textContent='';
  if(!e){$('#ae').textContent='আগে ইমেইল ঘরে ইমেইল লিখুন';return}
  firebase.auth().sendPasswordResetEmail(e).then(()=>toast('পাসওয়ার্ড রিসেট লিংক ইমেইলে পাঠানো হয়েছে ✓')).catch(x=>aerr('পাঠানো যায়নি',x))}
 // ---- মাল্টি-ইউজার মেস ----
-let MID=null,ME=null,FS=null,MESSDOC=null,ACC={},unM=null,unA=null,unR=null,REQ={},unW=null,NOLOG=false;
+let MID=null,ME=null,FS=null,MESSDOC=null,ACC={},unM=null,unA=null,unR=null,unI=null,REQ={},unW=null,NOLOG=false;
 const isAdm=()=>!FBM||!!(MESSDOC&&ME&&(MESSDOC.roles||{})[ME.uid]=='admin');
 const ADM_MSG='শুধু অ্যাডমিন সদস্য যোগ/এডিট/বাদ দিতে পারেন';
 const admOnly=()=>{if(isAdm())return true;toast('শুধু অ্যাডমিন ব্যাকআপ ও রিস্টোর করতে পারেন');return false};
@@ -1868,7 +1868,7 @@ async function loadInv0(){
    await b.commit()}
   else if(hasJunk){await mr.update(junk)}
   INV[mid]=c;return c}catch(e){return null}}
-function stopMess(){if(unM){unM();unM=null}if(unA){unA();unA=null}if(unR){unR();unR=null;REQ={}}}
+function stopMess(){if(unI){unI();unI=null}if(unM){unM();unM=null}if(unA){unA();unA=null}if(unR){unR();unR=null;REQ={}}}
 function showSetup(){$('#bd').textContent='মেস বাছাই করুন';$('#acb').style.display='none';$('#setup').style.display='flex'}
 async function enterMess(u,fs){
  ME=u;FS=fs;$('#auth').style.display='none';$('#lo').style.display='';$('#bd').textContent='লোড হচ্ছে…';
@@ -1952,6 +1952,8 @@ document.addEventListener('click',e=>{const m=$('#kbm');if(m&&m.style.display!='
 function openAccAt(id){renderAcc();openModal('accModal');setTimeout(()=>{const e=document.getElementById(id);if(e)e.scrollIntoView({block:'start'})},60)}
 function ensureRq(){
  const adm=!!(MESSDOC&&ME&&(MESSDOC.roles||{})[ME.uid]=='admin');
+ if(adm&&!unI){const mid=MID;unI=FS.collection('messes').doc(mid).collection('private').doc('invite').onSnapshot(d=>{const x=d.exists&&d.data();if(x&&x.code){INV[mid]=x.code;INVAP[mid]=x.ap!==false;const e=$('#invCode');if(e&&MID==mid)e.textContent=x.code}},()=>{})}
+ else if(!adm&&unI){unI();unI=null}
  if(adm&&!unR){let first=true;
   unR=FS.collection('messes').doc(MID).collection('requests').onSnapshot(q=>{
    const old=REQ;REQ={};q.docs.forEach(d=>{const x=d.data();if(SID.test(d.id)&&x&&x.st=='pending')REQ[d.id]=x});
@@ -1968,12 +1970,29 @@ async function reqNo(id){
  if(!await dlg('এই অনুরোধটি বাতিল করবেন?'))return;
  try{await FS.collection('messes').doc(MID).collection('requests').doc(id).update({st:'rejected'});logAct('note','acc',(r.name||r.email||'অ্যাকাউন্ট')+'-এর যোগদানের অনুরোধ বাতিল করা হয়েছে');toast('বাতিল হয়েছে')}
  catch(e){toast('বাতিল করা যায়নি ('+(e.code||e.message)+')')}}
+const invRefs=()=>{const mr=FS.collection('messes').doc(MID);return{mr,pr:mr.collection('private').doc('invite')}};
+async function freshInv(){
+  if(!MESSDOC||!ME||(MESSDOC.roles||{})[ME.uid]!='admin')return null;
+  const{pr}=invRefs(),d=await pr.get({source:'server'});
+  if(!d.exists||!d.data().code){delete INVF[MID];return await loadInv()}
+  INV[MID]=d.data().code;INVAP[MID]=d.data().ap!==false;return INV[MID]}
+/* কোড ঘোরানো/অনুমোদন বদল: সবসময় সার্ভারের বর্তমান কোড ট্রানজ্যাকশনে পড়ে তারপর লেখে — ক্যাশ পুরনো হলেও ভুল কোড মুছবে না */
+async function invTx(fn){
+  await freshInv();
+  const{mr,pr}=invRefs();
+  return FS.runTransaction(async t=>{
+    const ps=await t.get(pr);if(!ps.exists||!ps.data().code)throw new Error('no-code');
+    const old=ps.data().code,ap=ps.data().ap!==false,os=await t.get(FS.collection('invites').doc(old));
+    return fn(t,{mr,pr,old,ap,oldExists:os.exists})})}
 async function setAp(v){
- if(!isAdm())return;
- try{const code=INV[MID]||await loadInv();if(!code)throw new Error('no code');
-  const b=FS.batch();b.set(FS.collection('messes').doc(MID).collection('private').doc('invite'),{code,ap:!!v});b.update(FS.collection('invites').doc(code),{ap:!!v});await b.commit();
-  INVAP[MID]=!!v;logAct('note','acc','যোগদানে অনুমোদন '+(v?'চালু':'বন্ধ')+' করা হয়েছে');toast(v?'এখন থেকে অনুমোদন লাগবে ✓':'এখন কোড দিলেই সরাসরি যোগ দেওয়া যাবে')}
- catch(e){toast('বদলানো যায়নি ('+(e.code||e.message)+')');renderAcc()}}
+  if(!isAdm())return;
+  try{
+   const r=await invTx((t,c)=>{const ap=!!v,iv=FS.collection('invites').doc(c.old);
+    t.set(c.pr,{code:c.old,ap});
+    if(c.oldExists)t.update(iv,{ap});else t.set(iv,{messId:MID,ap});
+    return{code:c.old,ap}});
+   INV[MID]=r.code;INVAP[MID]=r.ap;logAct('note','acc','যোগদানে অনুমোদন '+(v?'চালু':'বন্ধ')+' করা হয়েছে');toast(v?'এখন থেকে অনুমোদন লাগবে ✓':'এখন কোড দিলেই সরাসরি যোগ দেওয়া যাবে')}
+  catch(e){toast('বদলানো যায়নি ('+(e.code||e.message)+')');renderAcc()}}
 function openAcc(){renderAcc();openModal('accModal')}
 const AVA=(a,z)=>{z=z||40;a=a||{};const p=a.ph,ok=typeof p=='string'&&/^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+\/=]+$/.test(p),t=a.name||a.email||'?',st='width:'+z+'px;height:'+z+'px;border-radius:50%;flex:none';
  return ok?'<img src="'+p+'" alt="" style="'+st+';object-fit:cover">':'<span style="'+st+';background:var(--bd);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:'+Math.round(z*.45)+'px">'+esc([...String(t)][0].toUpperCase())+'</span>'};
@@ -1983,7 +2002,7 @@ function renderAcc(){
  const roles=MESSDOC.roles||{},adm=roles[ME.uid]=='admin',owner=MESSDOC.owner,mine=ACC[ME.uid]||{};
  const lbl=id=>id==owner?'👑 মালিক':roles[id]=='admin'?'অ্যাডমিন':'সদস্য',rk=id=>id==owner?0:roles[id]=='admin'?1:2;
  const rows=Object.entries(roles).filter(([id])=>SID.test(id)).sort((x,y)=>rk(x[0])-rk(y[0])).map(([id,r])=>{
-  const a=ACC[id]||{},me=id==ME.uid,can=adm&&id!=owner&&(!me||r=='admin');
+  const a=ACC[id]||{},me=id==ME.uid,can=adm&&id!=owner&&(me?r=='admin':(ME.uid==owner||r!='admin'));
   return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)">'+AVA(a)+'<div style="min-width:0;flex:1"><div style="overflow-wrap:anywhere">'+esc(a.name||a.email||'অ্যাকাউন্ট')+(me?' (আপনি)':'')+'</div><div class="hint" style="overflow-wrap:anywhere">'+(a.name&&a.email?esc(a.email)+' · ':'')+lbl(id)+'</div></div>'+(can?'<button onclick="accAct(\''+sid(id)+'\')" aria-label="অপশন">⚙️</button>':'')+'</div>'}).join('');
  const pf='<div id="pfBox" style="border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px"><h3 style="margin:0 0 8px">🪪 আমার প্রোফাইল</h3><div style="display:flex;align-items:center;gap:12px"><button type="button" onclick="document.getElementById(\'pfF\').click()" style="padding:0;border:0;background:none;border-radius:50%" aria-label="ছবি বদলান">'+AVA(mine.name||mine.email?mine:{name:ME.displayName,email:ME.email,ph:mine.ph},64)+'</button><div style="flex:1;min-width:0"><input id="pfName" value="'+esc(mine.name||ME.displayName||'')+'" placeholder="আপনার নাম" maxlength="40" style="width:100%;margin-bottom:6px"><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="pr" onclick="saveProfile()">💾 সংরক্ষণ</button><button onclick="document.getElementById(\'pfF\').click()">📷 ছবি</button>'+(mine.ph?'<button onclick="delPhoto()">ছবি সরান</button>':'')+'</div></div></div><input id="pfF" type="file" accept="image/*" style="display:none" onchange="pickPhoto(this)"></div>';
  const rq=Object.entries(REQ).filter(([id])=>SID.test(id));
@@ -1996,7 +2015,7 @@ function renderAcc(){
  '<label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;line-height:1.5"><input type="checkbox" '+(ap?'checked ':'')+'onchange="setAp(this.checked)" style="width:auto;margin-top:4px"><span>নতুন সদস্যের যোগদানে অ্যাডমিনের অনুমোদন লাগবে</span></label>':'';
  b.innerHTML=pf+rqH+inv+
  '<h3 style="margin:4px 0">সদস্য অ্যাকাউন্ট ('+f(Object.keys(roles).length)+')</h3>'+rows+
- '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="openLog()">📜 অ্যাক্টিভিটি লগ</button>'+(adm?'':'<button onclick="leaveMess()">🚪 মেস ছেড়ে যান</button>')+'</div>'}
+ '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="openLog()">📜 অ্যাক্টিভিটি লগ</button>'+(ME.uid==owner?'<button onclick="delMess()" style="color:#dc2626">🗑️ মেস মুছুন</button>':'<button onclick="leaveMess()">🚪 মেস ছেড়ে যান</button>')+'</div>'}
 const accRef=id=>FS.collection('messes').doc(MID).collection('accounts').doc(id);
 async function saveProfile(){
  const v=(($('#pfName')||{}).value||'').trim().slice(0,40);
@@ -2053,7 +2072,7 @@ function accAct(id){
  const a=ACC[id]||{},wn=a.name||a.email||'অ্যাকাউন্ট',opts=[];
  if(me)opts.push(['নিজে অ্যাডমিন পদ ছাড়ুন','demote']);
  else{
-  if(r!='admin')opts.push(['👑 অ্যাডমিন বানান','promote','pr']);
+  if(r!='admin'&&own)opts.push(['👑 অ্যাডমিন বানান','promote','pr']);
   if(r=='admin'&&own)opts.push(['সদস্য করুন (অ্যাডমিন পদ নামান)','demote']);
   if(own)opts.push(['🔑 মালিকানা হস্তান্তর','owner']);
   if(r!='admin'||own)opts.push(['🚫 মেস থেকে সরান','remove'])}
@@ -2081,25 +2100,50 @@ async function openLog(){
  catch(e){b.innerHTML='<div class="nt">লগ আনা যায়নি ('+esc(e.code||e.message)+')</div>'}}
 async function shareInvite(){
  if(!MESSDOC||(MESSDOC.roles||{})[ME&&ME.uid]!='admin')return;
- const code=INV[MID]||await loadInv();if(!code)return;
+ const code=await freshInv().catch(()=>null)||INV[MID];if(!code)return;
  const u=location.href.split('#')[0],t='"'+mess()+'" মেসে যোগ দিন।\nঅ্যাপ: '+u+'\nনিজের অ্যাকাউন্ট খুলে/লগইন করে "কোড দিয়ে যোগ দিন" এ এই কোড দিন: '+code;
  if(navigator.share){try{await navigator.share({title:mess(),text:t})}catch(e){}}else copyT(t,'আমন্ত্রণ কপি হয়েছে ✓')}
 async function newCode(){
- if(!await dlg('নতুন কোড তৈরি করলে পুরনো কোড আর কাজ করবে না। চালিয়ে যাবেন?'))return;
- try{const nc=genCode(),b=FS.batch(),mr=FS.collection('messes').doc(MID);
-  const old=INV[MID]||await loadInv();
-  b.set(mr.collection('private').doc('invite'),{code:nc,ap:INVAP[MID]!==false});if(old)b.delete(FS.collection('invites').doc(old));b.set(FS.collection('invites').doc(nc),{messId:MID,ap:INVAP[MID]!==false});
-  await b.commit();INV[MID]=nc;renderAcc();toast('নতুন কোড তৈরি হয়েছে ✓')}catch(e){toast('কোড বদলানো যায়নি ('+(e.code||e.message)+')')}}
+  if(!await dlg('নতুন কোড তৈরি করলে পুরনো কোড আর কাজ করবে না। চালিয়ে যাবেন?'))return;
+  try{const nc=genCode();
+   const r=await invTx((t,c)=>{
+    t.set(c.pr,{code:nc,ap:c.ap});
+    if(c.oldExists)t.delete(FS.collection('invites').doc(c.old));
+    t.set(FS.collection('invites').doc(nc),{messId:MID,ap:c.ap});
+    return{ap:c.ap}});
+   INV[MID]=nc;INVAP[MID]=r.ap;renderAcc();toast('নতুন কোড তৈরি হয়েছে ✓')}catch(e){toast('কোড বদলানো যায়নি ('+(e.code||e.message)+')')}}
 async function rmAcc(id){
- if(!MESSDOC||id==MESSDOC.owner)return toast('মালিককে সরানো যায় না');
- const wa=ACC[id]||{},wn=wa.name||wa.email||'অ্যাকাউন্ট';
- if(!await dlg('এই অ্যাকাউন্টটি মেস থেকে সরাবেন? সরানোর পর নিরাপত্তার জন্য নতুন ইনভাইট কোড তৈরি হবে।'))return;
- try{const nc=genCode(),b=FS.batch(),mr=FS.collection('messes').doc(MID);
-  b.update(mr,{['roles.'+id]:firebase.firestore.FieldValue.delete()});
-  b.delete(mr.collection('accounts').doc(id));
-  const old=INV[MID]||await loadInv();
-  b.set(mr.collection('private').doc('invite'),{code:nc,ap:INVAP[MID]!==false});if(old)b.delete(FS.collection('invites').doc(old));b.set(FS.collection('invites').doc(nc),{messId:MID,ap:INVAP[MID]!==false});
-  await b.commit();INV[MID]=nc;logAct('note','acc',wn+' কে মেস থেকে সরানো হয়েছে');toast('সরানো হয়েছে ✓')}catch(e){toast('সরানো যায়নি ('+(e.code||e.message)+')')}}
+  if(!MESSDOC||id==MESSDOC.owner)return toast('মালিককে সরানো যায় না');
+  const wa=ACC[id]||{},wn=wa.name||wa.email||'অ্যাকাউন্ট';
+  if(!await dlg('এই অ্যাকাউন্টটি মেস থেকে সরাবেন? সরানোর পর নিরাপত্তার জন্য নতুন ইনভাইট কোড তৈরি হবে।'))return;
+  try{const nc=genCode();
+   const r=await invTx((t,c)=>{
+    t.update(c.mr,{['roles.'+id]:firebase.firestore.FieldValue.delete()});
+    t.delete(c.mr.collection('accounts').doc(id));
+    t.set(c.pr,{code:nc,ap:c.ap});
+    if(c.oldExists)t.delete(FS.collection('invites').doc(c.old));
+    t.set(FS.collection('invites').doc(nc),{messId:MID,ap:c.ap});
+    return{ap:c.ap}});
+   INV[MID]=nc;INVAP[MID]=r.ap;logAct('note','acc',wn+' কে মেস থেকে সরানো হয়েছে');toast('সরানো হয়েছে ✓')}catch(e){toast('সরানো যায়নি ('+(e.code||e.message)+')')}}
+async function delMess(){
+ if(!MESSDOC||!ME||MESSDOC.owner!==ME.uid)return toast('শুধু মালিক মেস মুছতে পারেন');
+ if(!await dlg('মেসটি স্থায়ীভাবে মুছবেন? সব মাসের হিসাব, সদস্য, লগ মুছে যাবে, ফেরানো যাবে না। আগে ব্যাকআপ নিয়ে রাখুন।'))return;
+ const v=await dlg('নিশ্চিত করতে মেসের নাম লিখুন: '+mess(),'');
+ if(v===null||v.trim()!==mess())return toast('নাম মেলেনি, মেস মোছা হয়নি');
+ const mr=FS.collection('messes').doc(MID);
+ stopMess();un.forEach(x=>x());un=[];
+ try{
+  const wipe=async col=>{for(;;){const q=await col.limit(400).get();if(q.empty)break;const b=FS.batch();q.docs.forEach(d=>b.delete(d.ref));await b.commit();if(q.size<400)break}};
+  const mo=await mr.collection('cfg').doc('months').get().catch(()=>null);
+  const ms=new Set([S.month,...Object.keys((mo&&mo.exists&&mo.data().list)||{}).filter(m=>MRE.test(m))]);
+  for(const m of ms)for(const k of ['meals','bazar','costs','dep','pay'])await wipe(mr.collection(k+'_'+m));
+  const pd=await mr.collection('private').doc('invite').get().catch(()=>null);
+  if(pd&&pd.exists&&pd.data().code)await FS.collection('invites').doc(pd.data().code).delete().catch(()=>{});
+  for(const k of ['log','requests','accounts','members','cfg','private'])await wipe(mr.collection(k));
+  await mr.delete();
+  await FS.collection('users').doc(ME.uid).delete().catch(()=>{});
+  exitMess();toast('মেস মুছে গেছে')
+ }catch(e){listenMess();sub();toast('মোছা যায়নি ('+(e.code||e.message)+')')}}
 async function leaveMess(){
  if(!await dlg('মেস ছেড়ে যাবেন? আবার যোগ দিতে ইনভাইট কোড লাগবে।'))return;
  try{const mr=FS.collection('messes').doc(MID);
@@ -2162,7 +2206,7 @@ document.addEventListener('click',e=>{const r=msRow();if(r&&!MEDIT&&r.classList.
 function monSync(){const i=document.getElementById('mon'),t=document.getElementById('monT');if(!i||!t)return;let en=false;try{en=LANG=='en'}catch(e){}
  const v=/^\d{4}-\d{2}$/.test(i.value)?i.value:(typeof S!='undefined'&&S.month);if(!v)return;
  try{t.textContent=new Date(v+'-01T00:00:00Z').toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'})}catch(e){t.textContent=v}}
-function chM(v){setTimeout(monSync,0);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(v||'')){$('#mon').value=S.month;return}{eid=null;pend={};S.month=v;negSeen=new Set();for(const q of ['meals','bazar','costs','dep','pay'])S.c[q]={};payReset();sub();$('#form').innerHTML=form(cur);FSIG=fsig(cur)}}
+function chM(v){setTimeout(monSync,0);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(v||'')){$('#mon').value=S.month;return}{if(v!==S.month&&Object.keys(pend).length)saveM();eid=null;pend={};S.month=v;negSeen=new Set();for(const q of ['meals','bazar','costs','dep','pay'])S.c[q]={};payReset();sub();$('#form').innerHTML=form(cur);FSIG=fsig(cur)}}
 
 let _cc=null;
 function calc(){
@@ -2553,12 +2597,13 @@ function del(k,id,b){
  if(k=='costs'){const x=S.c.costs[id];if(x&&x.fx&&FXB()[x.fx])return fxOff(id,x)}
  const dk=k+'_'+id;if(!(b.dataset.s||(DEL_P.key===dk&&Date.now()<DEL_P.until))){b.dataset.s=1;b.textContent='?';DEL_P={key:dk,until:Date.now()+2500};setTimeout(()=>{b.dataset.s='';b.textContent='✕';if(DEL_P.key===dk&&Date.now()>=DEL_P.until){DEL_P={};refresh()}},2550);return}DEL_P={};
  if(!S.c[k][id])return;pushUD({k,id,m:S.month,o:S.c[k][id],x:PFX});rm(k,id);go(cur);toast('মুছে গেছে — "↶ ফেরত" চাপলে ফিরবে')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&Object.keys(pend).length)saveM()});
 function setM(d,id,v){pend[d+'_'+id]=Math.max(0,n(v));upd(d)}
 function saveM(){const ks=Object.keys(pend);if(!ks.length)return toast('কোনো পরিবর্তন নেই');ks.forEach(k=>{if(pend[k]>0)put('meals',k,{v:pend[k]});else if(S.c.meals[k])rm('meals',k)});logAct('edit','meals','মিলের তালিকা ('+f(ks.length)+'টি ঘর)');pend={};go(cur);toast('মিল সংরক্ষিত ✓');setTimeout(notifyNeg,1200)}
 function cancelM(){if(!Object.keys(pend).length)return toast('বাতিল করার মতো পরিবর্তন নেই');pend={};go(cur);toast('পরিবর্তন বাতিল হয়েছে')}
 function upd(d){const C=calc();let s=0;C.M.forEach(m=>s+=mv(d,m.id));const e=$('#rt'+d);if(e)e.textContent=f(s);
  C.rows.forEach(r=>{const c=$('#ct'+r.m.id);if(c)c.textContent=f(r.ml)});const g=$('#gt');if(g)g.textContent=f(C.tm)}
-function fill(d){L('members').forEach(m=>pend[d+'_'+m.id]=1);go(cur)}
+function fill(d){L('members').forEach(m=>{if(!mv(d,m.id))pend[d+'_'+m.id]=1});go(cur)}
 
 function shM(d){const[y,m]=S.month.split('-').map(Number),v=new Date(Date.UTC(y,m-1+d,1)).toISOString().slice(0,7);$('#mon').value=v;chM(v)}
 function jm(){const v=today().slice(0,7);$('#mon').value=v;chM(v)}
