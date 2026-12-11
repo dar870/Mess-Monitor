@@ -1922,6 +1922,8 @@ async function init(){
 function bkRemind(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}try{if(Object.keys(LS).length&&Date.now()-(+localStorage.getItem('messGB')||0)>7*864e5)setTimeout(()=>toast('💾 অফলাইন ডাটা শুধু এই ফোনে আছে — ব্যাকআপ (JSON) নামিয়ে রাখুন'),3500)}catch(e){}}
 const ldS=u=>new Promise((r,j)=>{const e=document.createElement('script');e.src=u;e.onload=r;e.onerror=j;document.head.appendChild(e)});
 let _hp=null;const h2c=()=>window.html2canvas?Promise.resolve():(_hp||(_hp=ldS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').catch(e=>{_hp=null;throw e})));
+/* লাইব্রেরি আগেভাগে নামানো: sw.js এগুলো ক্যাশ করে রাখে */
+addEventListener('load',()=>{if(!navigator.serviceWorker||!/^https?:$/.test(location.protocol))return;const pf=()=>['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'].forEach(u=>fetch(u,{mode:'no-cors'}).catch(()=>{}));setTimeout(()=>(window.requestIdleCallback||setTimeout)(pf,{timeout:6000}),4000)});
 let _lp=null;const libs=()=>_lp||(_lp=Promise.all([window.html2canvas?0:ldS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),window.jspdf?0:ldS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]).catch(e=>{_lp=null;throw e}));
 addEventListener('load',()=>setTimeout(()=>{try{libs().catch(()=>{})}catch(e){}},4000));
 const ldT=(u,n)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),12000);ldS(u).then(x=>{clearTimeout(t);ok(x)},e=>{clearTimeout(t);no(e)})}).catch(e=>(n||2)>1?ldT(u,(n||2)-1):Promise.reject(e));
@@ -2296,7 +2298,7 @@ function formBack(o){for(const[id,st]of Object.entries(o)){const e=document.getE
   if(e.type=='checkbox')e.checked=st.c;else{if(e.tagName=='SELECT'&&![...e.options].some(x=>x.value===st.v))continue;e.value=st.v}
   if(st.m)e.dataset.m=st.m;if(st.u)e.dataset.u=st.u}
   if($('#a1d'))dtSync();spCls()}
-let _rt;function refresh(){clearTimeout(_rt);_rt=setTimeout(refreshNow,30)}
+let _rt;function refresh(){clearTimeout(_rt);_rt=setTimeout(refreshNow,80)}
 let _vh='';
 function setView(h,force,anim){
  const v=document.getElementById('view');if(!v)return;
@@ -2752,7 +2754,7 @@ async function remImg(L_,nme){if(!L_.length)return;toast('ছবি তৈরি
     top=one?`<div class="rm-hero"${gg(r0)?' style="background:radial-gradient(240px 140px at 100% 0,rgba(255,255,255,.22),transparent 70%),linear-gradient(135deg,#10395c,#3b6ea5 55%,#5b93c7);box-shadow:0 6px 18px rgba(59,110,165,.28)"':''}><div class="rm-who">${av(r0)}<div class="rm-n">${esc(r0.m.name)}</div></div><small>${gg(r0)?'আপনার পাওনা':'আপনার বাকি'}</small><b>${tk(Math.abs(r0.rem))}</b></div><div class="rm-st"><div>মোট খরচ<b>${tk(r0.tot)}</b></div><div>জমা দিয়েছেন<b>${tk(r0.dp)}</b></div><div>মোট মিল<b>${f(r0.ml)}</b></div></div><div class="rm-bar" style="margin:-4px 0 16px"><i style="width:${pc(r0)}%"></i></div><div class="rm-q">প্রিয় <b>${esc(r0.m.name)}</b>, ${gg(r0)?`মেস থেকে আপনার <b style="color:#3b6ea5">${tk(r0.rem)}</b> পাওনা আছে। শীঘ্রই বুঝিয়ে দেওয়া হবে। ধন্যবাদ 🙏`:`আপনার <b style="color:#a9475a">${tk(-r0.rem)}</b> বাকি আছে। সুবিধামতো জমা দিয়ে দিলে খুব উপকার হয়। ধন্যবাদ 🙏`}</div>`
     :(O_.length?`<div class="rm-hero"><small>মোট বাকি · ${f(O_.length)} জন সদস্যের</small><b>${tk(tot)}</b></div>${O_.map(row).join('')}`:'')+(G_.length?`<div class="rm-hero" style="background:radial-gradient(240px 140px at 100% 0,rgba(255,255,255,.22),transparent 70%),linear-gradient(135deg,#10395c,#3b6ea5 55%,#5b93c7);box-shadow:0 6px 18px rgba(59,110,165,.28);margin-top:22px"><small>মোট পাওনা · ${f(G_.length)} জন সদস্য পাবেন</small><b>${tk(totG)}</b></div>${G_.map(row).join('')}`:'');
   box.innerHTML=`<div class="pi rm"><div class="pi-h"><div><h2>${esc(mess())}</h2><small>${mN()}</small></div><span class="pi-pg">⏰ রিমাইন্ডার</span></div>${top}<div class="pi-ft"><span>Mess Monitor · স্বয়ংক্রিয়ভাবে তৈরি হিসাব</span><span>${esc(mess())} · তৈরি: ${ds(today())}</span></div></div>`;
-  const el=box.querySelector('.pi');let SC=2;const h0=el.scrollHeight||1000;while(SC>1.25&&794*SC*h0*SC>4e6)SC-=.25;
+  const el=box.querySelector('.pi');let SC=1.5;const h0=el.scrollHeight||1000;while(SC>1.25&&794*SC*h0*SC>4e6)SC-=.25;
   await h2c();const c=await html2canvas(el,{scale:SC,backgroundColor:'#fff',logging:false,ignoreElements:n=>{if(n.nodeType!==1)return false;const t=n.tagName;if(t=='STYLE'||t=='LINK'||t=='HEAD'||t=='META'||t=='TITLE'||t=='BODY'||t=='HTML')return false;return !(n===box||box.contains(n)||n.contains(box))},onclone:d=>{d.documentElement.setAttribute('data-theme','light');d.getElementById('cap').style.cssText='position:absolute;left:0;top:0;width:794px'}});
   const b=await new Promise(r=>c.toBlob(r,'image/png'));await sv(`mess-${S.month}-${nme}.png`,b)
  }catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'ছবি তৈরি করা যায়নি')}finally{box.innerHTML=''}}
@@ -2923,7 +2925,7 @@ async function payImg(){
 <div class="pi-sec">সদস্যভিত্তিক অবস্থা<span>মোট ${f(R_.length)} জন</span></div>
 <div class="pl">${R_.map(card).join('')}</div>
 <div class="pi-ft"><span>Mess Monitor · স্বয়ংক্রিয়ভাবে তৈরি হিসাব</span><span>${esc(mess())} · তৈরি: ${ds(today())}</span></div></div>`;
-  const el=box.querySelector('.pi');let SC=2;const h0=el.scrollHeight||1000;while(SC>1.25&&794*SC*h0*SC>4e6)SC-=.25;
+  const el=box.querySelector('.pi');let SC=1.5;const h0=el.scrollHeight||1000;while(SC>1.25&&794*SC*h0*SC>4e6)SC-=.25;
   await h2c();const c=await html2canvas(el,{scale:SC,backgroundColor:'#fff',logging:false,ignoreElements:n=>{if(n.nodeType!==1)return false;const t=n.tagName;if(t=='STYLE'||t=='LINK'||t=='HEAD'||t=='META'||t=='TITLE'||t=='BODY'||t=='HTML')return false;return !(n===box||box.contains(n)||n.contains(box))},onclone:d=>{d.documentElement.setAttribute('data-theme','light');d.getElementById('cap').style.cssText='position:absolute;left:0;top:0;width:794px'}});
   const b=await new Promise(r=>c.toBlob(r,'image/png'));await sv(`mess-${S.month}-dena-paona.png`,b);
  }catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'ছবি তৈরি করা যায়নি')}finally{box.innerHTML=''}}
@@ -2940,7 +2942,7 @@ async function secImg(kind){toast('ছবি তৈরি হচ্ছে…');c
    const q=C.rows.map(r=>({n:esc(r.m.name),a:r.dp+r.bz-r.mc,o:r.oc-r.share,t:r.bal})),T=k=>q.reduce((x,y)=>x+y[k],0);
    body=tb(['নাম','বাজার ও মিল','ফিক্সড বিল','সব মিলিয়ে'],q.map(x=>[x.n,sg(x.a),sg(x.o),sg(x.t,1)]),['মোট',sg(T('a')),sg(T('o')),sg(T('t'),1)])}
   box.innerHTML=`<div class="pi"><div class="pi-h"><div><h2>${esc(mess())}</h2><small>${mN()}</small></div><span class="pi-pg">${ttl}</span></div><div style="margin-top:14px;font-size:13px;color:#5b6d64">${sub}</div>${body}<div class="pi-ft"><span>Mess Monitor · স্বয়ংক্রিয়ভাবে তৈরি হিসাব</span><span>${esc(mess())} · তৈরি: ${ds(today())}</span></div></div>`;
-  const el=box.querySelector('.pi');let SC=2;const h0=el.scrollHeight||1000;while(SC>1.25&&794*SC*h0*SC>4e6)SC-=.25;
+  const el=box.querySelector('.pi');let SC=1.5;const h0=el.scrollHeight||1000;while(SC>1.25&&794*SC*h0*SC>4e6)SC-=.25;
   await h2c();const c=await html2canvas(el,{scale:SC,backgroundColor:'#fff',logging:false,ignoreElements:n=>{if(n.nodeType!==1)return false;const t=n.tagName;if(t=='STYLE'||t=='LINK'||t=='HEAD'||t=='META'||t=='TITLE'||t=='BODY'||t=='HTML')return false;return !(n===box||box.contains(n)||n.contains(box))},onclone:d=>{d.documentElement.setAttribute('data-theme','light');d.getElementById('cap').style.cssText='position:absolute;left:0;top:0;width:794px'}});
   const b=await new Promise(r=>c.toBlob(r,'image/png'));await sv(`mess-${S.month}-${kind=='bm'?'bazar-meal':'total-hisab'}.png`,b)
  }catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'ছবি তৈরি করা যায়নি')}finally{box.innerHTML=''}}
