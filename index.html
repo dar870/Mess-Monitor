@@ -3107,4 +3107,56 @@ MO.observe(document.body,{childList:true,subtree:true,characterData:true,attribu
 html.lang=LANG;fillMenu();if(LANG=='en')setLang('en');monSync();
 if(pinOn())showLock();
 })();
+</script>
+<style id="smooth">
+/* ===== স্মুথনেস লেয়ার ===== */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
+button,[onclick],summary,select,label{touch-action:manipulation}
+body.mo{overflow:hidden}
+button,input,select{transition:border-color .15s,box-shadow .15s,background .15s,transform .1s,filter .15s}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.06)}}
+:focus-visible{outline:2px solid var(--pr,#0e9f6e);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--pr,#0e9f6e);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr,#0e9f6e) 20%,transparent)}
+.acts button,.mdb button{min-height:44px}
+.md.on{animation:smF .2s ease-out}
+.md.on>.mdc:not(.dq){animation:smU .28s cubic-bezier(.2,.9,.3,1)}
+.mdc{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@keyframes smF{from{opacity:0}}
+@keyframes smU{from{opacity:0;transform:translateY(24px) scale(.98)}}
+@media(max-width:520px){.md{align-items:flex-end;padding:0}.mdc{max-width:none!important;border-radius:22px 22px 0 0;max-height:92vh}.mdc:not([style*="padding:0"]){padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}.md:has(>.dq){align-items:center;padding:16px}}
+#toast{z-index:70;max-width:min(92vw,420px);text-align:center;line-height:1.45;pointer-events:none;animation:smT .22s ease-out}
+@keyframes smT{from{opacity:0;transform:translate(-50%,10px)}}
+#sTop{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--pr,#0e9f6e);color:var(--on,#fff);border:0;box-shadow:0 6px 18px rgba(5,91,69,.35);z-index:12;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+#sTop.on{opacity:1;transform:none;pointer-events:auto}
+#offB{position:fixed;left:0;right:0;top:0;z-index:80;padding:calc(7px + env(safe-area-inset-top,0px)) 12px 7px;text-align:center;font-size:13.5px;font-weight:700;color:#fff;background:#b45309;transform:translateY(-110%);transition:transform .25s}
+#offB.on{transform:none}
+@supports(-webkit-touch-callout:none){html body input:not(#_a):not(#_b),html body select:not(#_a):not(#_b),html body textarea:not(#_a){font-size:16px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.dq-hd,.dq-tot,.dq-ft{flex:none}
+.dq-list{flex:1 1 auto;min-height:0}
+.mdc.dq{max-height:calc(100vh - 32px)}
+@supports(height:1dvh){.mdc.dq{max-height:calc(100dvh - 32px)}@media(max-width:520px){.mdc{max-height:92dvh}}}
+</style>
+<script>
+(function(){
+var B=document.body,$=function(s,r){return(r||document).querySelector(s)};
+function mods(){return document.querySelectorAll('.md.on')}
+var lt=0;new MutationObserver(function(){if(lt)return;lt=requestAnimationFrame(function(){lt=0;B.classList.toggle('mo',mods().length>0)})}).observe(B,{subtree:true,attributes:true,attributeFilter:['class']});
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){var m=mods();if(m.length)m[m.length-1].click()}
+ else if(e.key==='Enter'&&e.target.matches&&e.target.matches('#view table input')){e.preventDefault();var a=[].slice.call(document.querySelectorAll('#view table input')),n=a[a.indexOf(e.target)+1];if(n)n.focus();else e.target.blur()}
+});
+document.addEventListener('focusin',function(e){var t=e.target;if(t.tagName==='INPUT'&&t.type==='number'&&t.closest('#view,#form'))setTimeout(function(){try{t.select()}catch(_){}},0)});
+document.addEventListener('wheel',function(){var a=document.activeElement;if(a&&a.type==='number')a.blur()},{passive:true});
+var ts=$('#toast');if(ts){ts.setAttribute('role','status');ts.setAttribute('aria-live','polite')}
+var t=document.createElement('button');t.id='sTop';t.type='button';t.setAttribute('aria-label','উপরে যান');
+t.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+t.onclick=function(){window.scrollTo({top:0,behavior:'smooth'})};B.appendChild(t);
+var sk=0;addEventListener('scroll',function(){if(sk)return;sk=requestAnimationFrame(function(){sk=0;t.classList.toggle('on',scrollY>600&&!B.classList.contains('mo'))})},{passive:true});
+var ob=document.createElement('div');ob.id='offB';ob.setAttribute('role','status');B.appendChild(ob);var ot;
+function net(on){clearTimeout(ot);ob.style.background=on?'#047857':'#b45309';ob.textContent=on?'✓ আবার অনলাইন':'📡 ইন্টারনেট সংযোগ নেই';ob.classList.add('on');if(on)ot=setTimeout(function(){ob.classList.remove('on')},2200)}
+addEventListener('offline',function(){net(false)});addEventListener('online',function(){net(true)});if(navigator.onLine===false)net(false);
+})();
 </script></body></html>
