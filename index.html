@@ -15,7 +15,7 @@
 })();
 </script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://cdnjs.cloudflare.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Mess Management</title><meta name="claude:search" content="Mess monitor is a Bengali mess (shared-meal) accounting app. Members, daily meals, bazar, other costs with per-member shares, deposits and a monthly settlement report with PDF, image and CSV export. Looks like a dark green expense tracker dashboard, similar to a meal manager or Splitwise.">
 <meta name="theme-color" content="#064e3b">
 <style>html.na #payForm,html.na [onclick*="payFill("],html.na [onclick*="payEdit("],html.na [onclick*="payMemEdit("],html.na [onclick*="payMemNew("],html.na [onclick*="payMemFill("],html.na [onclick*="payMemDel("],html.na [onclick*="del('pay'"],html.na [onclick*="del('dep'"],html.na [onclick*="editE('dep'"]{display:none!important}
@@ -1920,15 +1920,17 @@ async function init(){
  if(!DB&&FB.apiKey){$('#auth').style.display='flex';if(await fbInit())return;$('#ae').textContent='সার্ভার লোড হয়নি। ইন্টারনেট চালু করুন — সংযোগ ফিরলেই পেজ নিজে থেকে রিলোড হবে।';$('#bd').textContent='সংযোগ নেই';addEventListener('online',()=>location.reload(),{once:true});return}
  $('#bd').textContent=DB?'● লাইভ সিঙ্ক':(window.__cfgMissing?'⚠️ config.js পাওয়া যায়নি — অফলাইন (শুধু এই ফোন)':'অফলাইন (শুধু এই ফোন)');if(!DB&&window.__cfgMissing)setTimeout(()=>toast('⚠️ config.js ফাইল লোড হয়নি, তাই অন্যদের সাথে সিঙ্ক হচ্ছে না'),1200);sub();if(!DB)bkRemind()}
 function bkRemind(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}try{if(Object.keys(LS).length&&Date.now()-(+localStorage.getItem('messGB')||0)>7*864e5)setTimeout(()=>toast('💾 অফলাইন ডাটা শুধু এই ফোনে আছে — ব্যাকআপ (JSON) নামিয়ে রাখুন'),3500)}catch(e){}}
-const ldS=u=>new Promise((r,j)=>{const e=document.createElement('script');e.src=u;e.onload=r;e.onerror=j;document.head.appendChild(e)});
+/* SRI: jsPDF-এর হ্যাশ বসাতে নিচের খালি জায়গায় 'sha512-...' লিখুন (README দেখুন); খালি থাকলে শুধু ওই ফাইলে যাচাই হবে না */
+const SRI={'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js':'sha512-BNaRQnYJYiPSqHHDb58B0yaPfCu+Wgds8Gp/gU33kqBtgNS4tSPHuGibyoeqMV/TJlSKda6FXzoEyYGjTe+vXA==','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js':''};
+const ldS=u=>new Promise((r,j)=>{const e=document.createElement('script');e.src=u;if(SRI[u]){e.integrity=SRI[u];e.crossOrigin='anonymous'}e.onload=r;e.onerror=j;document.head.appendChild(e)});
 let _hp=null;const h2c=()=>window.html2canvas?Promise.resolve():(_hp||(_hp=ldS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').catch(e=>{_hp=null;throw e})));
 /* লাইব্রেরি আগেভাগে নামানো: sw.js এগুলো ক্যাশ করে রাখে */
-addEventListener('load',()=>{if(!navigator.serviceWorker||!/^https?:$/.test(location.protocol))return;const pf=()=>['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'].forEach(u=>fetch(u,{mode:'no-cors'}).catch(()=>{}));setTimeout(()=>(window.requestIdleCallback||setTimeout)(pf,{timeout:6000}),4000)});
+addEventListener('load',()=>{if(!navigator.serviceWorker||!/^https?:$/.test(location.protocol))return;const pf=()=>['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'].forEach(u=>fetch(u,{mode:'cors'}).catch(()=>{}));setTimeout(()=>(window.requestIdleCallback||setTimeout)(pf,{timeout:6000}),4000)});
 let _lp=null;const libs=()=>_lp||(_lp=Promise.all([window.html2canvas?0:ldS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),window.jspdf?0:ldS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]).catch(e=>{_lp=null;throw e}));
 addEventListener('load',()=>setTimeout(()=>{try{libs().catch(()=>{})}catch(e){}},4000));
 const ldT=(u,n)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),12000);ldS(u).then(x=>{clearTimeout(t);ok(x)},e=>{clearTimeout(t);no(e)})}).catch(e=>(n||2)>1?ldT(u,(n||2)-1):Promise.reject(e));
 async function fbInit(){try{const b='https://www.gstatic.com/firebasejs/10.12.2/';await ldT(b+'firebase-app-compat.js');await Promise.all([ldT(b+'firebase-auth-compat.js'),ldT(b+'firebase-firestore-compat.js')]);
- firebase.initializeApp(FB);drv=firebase.initializeApp(FB,'drive');await drv.auth().setPersistence('none');FBM=true;const fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+ firebase.initializeApp(FB);if(window.MESS_APPCHECK_KEY){try{await ldT(b+'firebase-app-check-compat.js');firebase.appCheck().activate(window.MESS_APPCHECK_KEY,true)}catch(e){}}drv=firebase.initializeApp(FB,'drive');await drv.auth().setPersistence('none');FBM=true;const fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
  firebase.auth().onAuthStateChanged(u=>{if(u){enterMess(u,fs)}
   else{PFX='';MID=null;ME=null;MESSDOC=null;ACC={};stopMess();$('#setup').style.display='none';$('#acb').style.display='none';un.forEach(x=>x());un=[];DB=null;Object.keys(S.c).forEach(k=>S.c[k]={});$('#auth').style.display='flex';$('#lo').style.display='none';refresh()}});return true}catch(e){return false}}
 let amode='in';
@@ -2177,10 +2179,10 @@ async function cropSave(){
  const im=CR.im;if(!im)return;const btn=$('#cropOk');if(btn)btn.disabled=true;
  try{
   const S=CR.S,D=CR.D,sc=crBase()*CR.z,tx=S/2+CR.ox-im.width*sc/2,ty=S/2+CR.oy-im.height*sc/2,
-   sx=(S/2-D/2-tx)/sc,sy=(S/2-D/2-ty)/sc,sw=D/sc,Z=256,c=document.createElement('canvas');
+   sx=(S/2-D/2-tx)/sc,sy=(S/2-D/2-ty)/sc,sw=D/sc,Z=192,c=document.createElement('canvas');
   c.width=c.height=Z;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,Z,Z);
   x.drawImage(im,sx,sy,sw,sw,0,0,Z,Z);
-  await accRef(ME.uid).set({ph:c.toDataURL('image/jpeg',.72),email:ME.email||''},{merge:true});
+  await accRef(ME.uid).set({ph:c.toDataURL('image/jpeg',.7),email:ME.email||''},{merge:true});
   cropCancel();toast('ছবি বদলেছে ✓')
  }catch(e){toast('ছবি দেওয়া যায়নি')}
  if(btn)btn.disabled=false}
