@@ -1927,7 +1927,15 @@ let _hp=null;const h2c=()=>window.html2canvas?Promise.resolve():(_hp||(_hp=ldS('
 /* লাইব্রেরি আগেভাগে নামানো: sw.js এগুলো ক্যাশ করে রাখে */
 addEventListener('load',()=>{if(!navigator.serviceWorker||!/^https?:$/.test(location.protocol))return;const pf=()=>['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'].forEach(u=>fetch(u,{mode:'cors',credentials:'omit'}).catch(()=>{}));setTimeout(()=>(window.requestIdleCallback||setTimeout)(pf,{timeout:6000}),4000)});
 let _lp=null;const libs=()=>_lp||(_lp=Promise.all([window.html2canvas?0:ldS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),window.jspdf?0:ldS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]).catch(e=>{_lp=null;throw e}));
-addEventListener('load',()=>setTimeout(()=>{try{libs().catch(()=>{})}catch(e){}},4000));
+addEventListener('load',()=>setTimeout(()=>{try{(window.requestIdleCallback||setTimeout)(()=>{libs().catch(()=>{})},{timeout:8000})}catch(e){}},4000));
+/* ছবির মান: ফোনের ক্ষমতা অনুযায়ী স্কেল (0=দুর্বল,1=মাঝারি,2=শক্তিশালী) */
+const QT=(()=>{try{const m=navigator.deviceMemory||4,c=navigator.hardwareConcurrency||4;return m>=6&&c>=6?2:(m>=4&&c>=4?1:0)}catch(e){return 1}})();
+function qSC(h,pg){const T=pg?[[2,5e6],[2.5,7e6],[3,10e6]]:[[2,5e6],[2.5,8e6],[3,12e6]],t=T[QT];let s=t[0];while(s>1.5&&794*s*h*s>t[1])s-=.25;return s}
+/* একই ছবি আবার বানানো এড়াতে: ডাটা না বদলালে শেষ বানানো ছবিটাই দেয় */
+const _bc=new Map();function _bcPut(k,b){_bc.set(k,b);while(_bc.size>4)_bc.delete(_bc.keys().next().value)}
+const capHtml=k=>k.startsWith('m:')?memRep(k.slice(2)):k.startsWith('v:')?bzVoucher(k.slice(2),false):R(k,false);
+async function capBlob(k){const key='c|'+QT+'|'+k+'|'+capHtml(k);if(_bc.has(key))return _bc.get(key);const c=await cap(k),b=await new Promise(r=>c.toBlob(r,'image/png'));if(b)_bcPut(key,b);return b}
+async function pagePng(box,el,SC){const key='p|'+SC+'|'+box.innerHTML;if(_bc.has(key))return _bc.get(key);await h2c();const c=await html2canvas(el,{scale:SC,backgroundColor:'#fff',logging:false,ignoreElements:n=>{if(n.nodeType!==1)return false;const t=n.tagName;if(t=='STYLE'||t=='LINK'||t=='HEAD'||t=='META'||t=='TITLE'||t=='BODY'||t=='HTML')return false;return !(n===box||box.contains(n)||n.contains(box))},onclone:d=>{d.documentElement.setAttribute('data-theme','light');d.getElementById('cap').style.cssText='position:absolute;left:0;top:0;width:794px'}});const b=await new Promise(r=>c.toBlob(r,'image/png'));if(b)_bcPut(key,b);return b}
 const ldT=(u,n)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),12000);ldS(u).then(x=>{clearTimeout(t);ok(x)},e=>{clearTimeout(t);no(e)})}).catch(e=>(n||2)>1?ldT(u,(n||2)-1):Promise.reject(e));
 async function fbInit(){try{const b='https://www.gstatic.com/firebasejs/10.12.2/';await ldT(b+'firebase-app-compat.js');await Promise.all([ldT(b+'firebase-auth-compat.js'),ldT(b+'firebase-firestore-compat.js')]);
  firebase.initializeApp(FB);if(window.MESS_APPCHECK_KEY){try{await ldT(b+'firebase-app-check-compat.js');firebase.appCheck().activate(window.MESS_APPCHECK_KEY,true)}catch(e){}}drv=firebase.initializeApp(FB,'drive');await drv.auth().setPersistence('none');FBM=true;const fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
@@ -2757,9 +2765,8 @@ async function remImg(L_,nme){if(!L_.length)return;toast('ছবি তৈরি
     top=one?`<div class="rm-hero"${gg(r0)?' style="background:radial-gradient(240px 140px at 100% 0,rgba(255,255,255,.22),transparent 70%),linear-gradient(135deg,#10395c,#3b6ea5 55%,#5b93c7);box-shadow:0 6px 18px rgba(59,110,165,.28)"':''}><div class="rm-who">${av(r0)}<div class="rm-n">${esc(r0.m.name)}</div></div><small>${gg(r0)?'আপনার পাওনা':'আপনার বাকি'}</small><b>${tk(Math.abs(r0.rem))}</b></div><div class="rm-st"><div>মোট খরচ<b>${tk(r0.tot)}</b></div><div>জমা দিয়েছেন<b>${tk(r0.dp)}</b></div><div>মোট মিল<b>${f(r0.ml)}</b></div></div><div class="rm-bar" style="margin:-4px 0 16px"><i style="width:${pc(r0)}%"></i></div><div class="rm-q">প্রিয় <b>${esc(r0.m.name)}</b>, ${gg(r0)?`মেস থেকে আপনার <b style="color:#3b6ea5">${tk(r0.rem)}</b> পাওনা আছে। শীঘ্রই বুঝিয়ে দেওয়া হবে। ধন্যবাদ 🙏`:`আপনার <b style="color:#a9475a">${tk(-r0.rem)}</b> বাকি আছে। সুবিধামতো জমা দিয়ে দিলে খুব উপকার হয়। ধন্যবাদ 🙏`}</div>`
     :(O_.length?`<div class="rm-hero"><small>মোট বাকি · ${f(O_.length)} জন সদস্যের</small><b>${tk(tot)}</b></div>${O_.map(row).join('')}`:'')+(G_.length?`<div class="rm-hero" style="background:radial-gradient(240px 140px at 100% 0,rgba(255,255,255,.22),transparent 70%),linear-gradient(135deg,#10395c,#3b6ea5 55%,#5b93c7);box-shadow:0 6px 18px rgba(59,110,165,.28);margin-top:22px"><small>মোট পাওনা · ${f(G_.length)} জন সদস্য পাবেন</small><b>${tk(totG)}</b></div>${G_.map(row).join('')}`:'');
   box.innerHTML=`<div class="pi rm"><div class="pi-h"><div><h2>${esc(mess())}</h2><small>${mN()}</small></div><span class="pi-pg">⏰ রিমাইন্ডার</span></div>${top}<div class="pi-ft"><span>Mess Monitor · স্বয়ংক্রিয়ভাবে তৈরি হিসাব</span><span>${esc(mess())} · তৈরি: ${ds(today())}</span></div></div>`;
-  const el=box.querySelector('.pi');let SC=2;const h0=el.scrollHeight||1000;while(SC>1.5&&794*SC*h0*SC>6e6)SC-=.25;
-  await h2c();const c=await html2canvas(el,{scale:SC,backgroundColor:'#fff',logging:false,ignoreElements:n=>{if(n.nodeType!==1)return false;const t=n.tagName;if(t=='STYLE'||t=='LINK'||t=='HEAD'||t=='META'||t=='TITLE'||t=='BODY'||t=='HTML')return false;return !(n===box||box.contains(n)||n.contains(box))},onclone:d=>{d.documentElement.setAttribute('data-theme','light');d.getElementById('cap').style.cssText='position:absolute;left:0;top:0;width:794px'}});
-  const b=await new Promise(r=>c.toBlob(r,'image/png'));await sv(`mess-${S.month}-${nme}.png`,b)
+  const el=box.querySelector('.pi');const h0=el.scrollHeight||1000;let SC=qSC(h0,1);
+  const b=await pagePng(box,el,SC);await sv(`mess-${S.month}-${nme}.png`,b)
  }catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'ছবি তৈরি করা যায়নি')}finally{box.innerHTML=''}}
 function copySum(){const C=calc();if(!C.M.length)return toast('আগে সদস্য যোগ করুন');
  const t=`🍽️ ${mess()} — ${mN()}\nমোট বাজার: ${tk(C.tb)} | মেস ফান্ডে জমা (বাজার): ${tk(C.td)} | মোট মিল: ${f(C.tm)} | মিল রেট: ${tk(C.rate)}\n\n`+C.rows.map(r=>`${r.m.name}: ${r.bal>=0?'পাবেন ':'দিবেন '}${tk(Math.abs(r.bal))}`).join('\n');
@@ -2870,11 +2877,11 @@ function bzVoucher(key,ed){
 function bzV(key){BV=key;$('#bzVTitle').textContent='🧾 '+(key?nm(key):'মেস ফান্ড')+' — বাজার ভাউচার';$('#bzVBody').innerHTML=bzVoucher(key,true);openModal('bzVModal')}
 function bzDel(id,b){del('bazar',id,b);if(!S.c.bazar[id]){if(S.c.bazar&&Object.values(S.c.bazar).some(x=>(x.m||'')==BV))bzV(BV);else closeModal('bzVModal')}}
 async function bzImg(){if(BV==null)return;toast('ছবি তৈরি হচ্ছে…');
- try{const c=await cap('v:'+BV),b=await new Promise(r=>c.toBlob(r,'image/png'));await sv(('bazar-'+(BV?nm(BV):'mess-fund')+'-'+S.month+'.png').replace(/\s+/g,'-'),b)}catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'ছবি তৈরি করা যায়নি')}}
+ try{const b=await capBlob('v:'+BV);await sv(('bazar-'+(BV?nm(BV):'mess-fund')+'-'+S.month+'.png').replace(/\s+/g,'-'),b)}catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'ছবি তৈরি করা যায়নি')}}
 async function cap(k){
  await (document.fonts&&document.fonts.ready);
  const box=$('#cap');box.innerHTML=k.startsWith('m:')?memRep(k.slice(2)):k.startsWith('v:')?bzVoucher(k.slice(2),false):R(k,false);box.querySelectorAll('details').forEach(d=>d.open=true);
- let brk=[];const el0=box.firstElementChild;let SC=2.5;const h0=el0.scrollHeight||1000;while(SC>1.5&&794*SC*h0*SC>8e6)SC-=.25;
+ let brk=[];const el0=box.firstElementChild;const h0=el0.scrollHeight||1000;let SC=qSC(h0,0);
  try{await libs();const c=await html2canvas(box.firstElementChild,{scale:SC,backgroundColor:'#fff',onclone:d=>{
    d.documentElement.setAttribute('data-theme','light');
    const cp=d.getElementById('cap');cp.style.cssText='position:absolute;left:0;top:0;width:794px';
@@ -2908,7 +2915,7 @@ async function sv(name,blob){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
  try{await d.save({filename:name,data:blob})}catch(e){if(!e||e.code!=='declined')toast('সেভ করা যায়নি')}}
 async function dlImg(k){toast('ছবি তৈরি হচ্ছে…');
- try{const c=await cap(k),b=await new Promise(r=>c.toBlob(r,'image/png'));await sv(`mess-${S.month}-${k}.png`,b)}catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'ছবি তৈরি করা যায়নি')}}
+ try{const b=await capBlob(k);await sv(`mess-${S.month}-${k}.png`,b)}catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'ছবি তৈরি করা যায়নি')}}
 async function payImg(){
  const C=calc(),R_=C.rows;if(!R_.length)return toast('কোনো সদস্য নেই');
  toast('ছবি তৈরি হচ্ছে…');const box=$('#cap');
@@ -2928,9 +2935,8 @@ async function payImg(){
 <div class="pi-sec">সদস্যভিত্তিক অবস্থা<span>মোট ${f(R_.length)} জন</span></div>
 <div class="pl">${R_.map(card).join('')}</div>
 <div class="pi-ft"><span>Mess Monitor · স্বয়ংক্রিয়ভাবে তৈরি হিসাব</span><span>${esc(mess())} · তৈরি: ${ds(today())}</span></div></div>`;
-  const el=box.querySelector('.pi');let SC=2;const h0=el.scrollHeight||1000;while(SC>1.5&&794*SC*h0*SC>6e6)SC-=.25;
-  await h2c();const c=await html2canvas(el,{scale:SC,backgroundColor:'#fff',logging:false,ignoreElements:n=>{if(n.nodeType!==1)return false;const t=n.tagName;if(t=='STYLE'||t=='LINK'||t=='HEAD'||t=='META'||t=='TITLE'||t=='BODY'||t=='HTML')return false;return !(n===box||box.contains(n)||n.contains(box))},onclone:d=>{d.documentElement.setAttribute('data-theme','light');d.getElementById('cap').style.cssText='position:absolute;left:0;top:0;width:794px'}});
-  const b=await new Promise(r=>c.toBlob(r,'image/png'));await sv(`mess-${S.month}-dena-paona.png`,b);
+  const el=box.querySelector('.pi');const h0=el.scrollHeight||1000;let SC=qSC(h0,1);
+  const b=await pagePng(box,el,SC);await sv(`mess-${S.month}-dena-paona.png`,b);
  }catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'ছবি তৈরি করা যায়নি')}finally{box.innerHTML=''}}
 async function secImg(kind){toast('ছবি তৈরি হচ্ছে…');const box=$('#cap');
  try{await (document.fonts&&document.fonts.ready);
@@ -2945,9 +2951,8 @@ async function secImg(kind){toast('ছবি তৈরি হচ্ছে…');c
    const q=C.rows.map(r=>({n:esc(r.m.name),a:r.dp+r.bz-r.mc,o:r.oc-r.share,t:r.bal})),T=k=>q.reduce((x,y)=>x+y[k],0);
    body=tb(['নাম','বাজার ও মিল','ফিক্সড বিল','সব মিলিয়ে'],q.map(x=>[x.n,sg(x.a),sg(x.o),sg(x.t,1)]),['মোট',sg(T('a')),sg(T('o')),sg(T('t'),1)])}
   box.innerHTML=`<div class="pi"><div class="pi-h"><div><h2>${esc(mess())}</h2><small>${mN()}</small></div><span class="pi-pg">${ttl}</span></div><div style="margin-top:14px;font-size:13px;color:#5b6d64">${sub}</div>${body}<div class="pi-ft"><span>Mess Monitor · স্বয়ংক্রিয়ভাবে তৈরি হিসাব</span><span>${esc(mess())} · তৈরি: ${ds(today())}</span></div></div>`;
-  const el=box.querySelector('.pi');let SC=2;const h0=el.scrollHeight||1000;while(SC>1.5&&794*SC*h0*SC>6e6)SC-=.25;
-  await h2c();const c=await html2canvas(el,{scale:SC,backgroundColor:'#fff',logging:false,ignoreElements:n=>{if(n.nodeType!==1)return false;const t=n.tagName;if(t=='STYLE'||t=='LINK'||t=='HEAD'||t=='META'||t=='TITLE'||t=='BODY'||t=='HTML')return false;return !(n===box||box.contains(n)||n.contains(box))},onclone:d=>{d.documentElement.setAttribute('data-theme','light');d.getElementById('cap').style.cssText='position:absolute;left:0;top:0;width:794px'}});
-  const b=await new Promise(r=>c.toBlob(r,'image/png'));await sv(`mess-${S.month}-${kind=='bm'?'bazar-meal':'total-hisab'}.png`,b)
+  const el=box.querySelector('.pi');const h0=el.scrollHeight||1000;let SC=qSC(h0,1);
+  const b=await pagePng(box,el,SC);await sv(`mess-${S.month}-${kind=='bm'?'bazar-meal':'total-hisab'}.png`,b)
  }catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'ছবি তৈরি করা যায়নি')}finally{box.innerHTML=''}}
 async function dlPdf(ks){toast('PDF তৈরি হচ্ছে…');
  try{await libs();const pdf=new jspdf.jsPDF('p','mm','a4');let first=1;const M=10,MT=16,W=210-2*M,PH=297-MT-18;
@@ -2955,7 +2960,7 @@ async function dlPdf(ks){toast('PDF তৈরি হচ্ছে…');
    while(y<H-1){let e=Math.min(H,y+ph);if(e<H){const ok=brk.filter(p=>p>y+ph*0.35&&p<=e);if(ok.length)e=ok[ok.length-1]}
     const hh=Math.max(1,Math.round(e-y)),sl=document.createElement('canvas');sl.width=c.width;sl.height=hh;
     const x=sl.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,sl.width,hh);x.drawImage(c,0,Math.round(y),c.width,hh,0,0,c.width,hh);
-    if(!first)pdf.addPage();first=0;pdf.addImage(sl.toDataURL('image/jpeg',.92),'JPEG',M,MT,W,hh*sc);y=Math.round(y)+hh}}
+    if(!first)pdf.addPage();first=0;pdf.addImage(sl.toDataURL('image/jpeg',QT?.95:.9),'JPEG',M,MT,W,hh*sc);y=Math.round(y)+hh}}
   {const tp=pdf.getNumberOfPages(),gen=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
    for(let i=1;i<=tp;i++){pdf.setPage(i);
     if(i>1){pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(11,77,61);pdf.text('MESS MONITOR',M,9);pdf.setFont('helvetica','normal');pdf.setTextColor(95,112,104);pdf.text('Monthly Report  |  '+S.month,210-M,9,{align:'right'});pdf.setDrawColor(11,77,61);pdf.setLineWidth(.4);pdf.line(M,11.2,210-M,11.2);pdf.setDrawColor(201,162,74);pdf.setLineWidth(.2);pdf.line(M,12,210-M,12)}
