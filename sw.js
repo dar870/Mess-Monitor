@@ -1,6 +1,6 @@
 /* Mess Monitor — Service Worker
    নতুন ভার্সন প্রকাশের সময় শুধু নিচের VERSION বদলান; পুরনো ক্যাশ নিজে থেকে মুছে যাবে। */
-const VERSION = 'mess-v4';
+const VERSION = 'mess-v5';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'config.js', 'css/app.css?v=4', 'js/app.js?v=4', 'js/extras.js?v=4',
   'fonts/noto-serif-latin.woff', 'fonts/noto-serif-bengali.woff', 'img/favicon-64.png', 'img/apple-touch-icon.png', 'img/logo-hd.png', 'icon-192.png', 'icon-512.png'];
 const CDN = ['cdnjs.cloudflare.com', 'www.gstatic.com'];   // ছবি/PDF লাইব্রেরি ও Firebase স্ক্রিপ্ট
