@@ -15,7 +15,7 @@
 })();
 </script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' blob: data: https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://cdnjs.cloudflare.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://cdnjs.cloudflare.com; frame-src https://*.firebaseapp.com https://*.web.app https://accounts.google.com https://www.google.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Mess Management</title><meta name="claude:search" content="Mess monitor is a Bengali mess (shared-meal) accounting app. Members, daily meals, bazar, other costs with per-member shares, deposits and a monthly settlement report with PDF, image and CSV export. Looks like a dark green expense tracker dashboard, similar to a meal manager or Splitwise.">
 <meta name="theme-color" content="#064e3b">
 <style>html.na #payForm,html.na [onclick*="payFill("],html.na [onclick*="payEdit("],html.na [onclick*="payMemEdit("],html.na [onclick*="payMemNew("],html.na [onclick*="payMemFill("],html.na [onclick*="payMemDel("],html.na [onclick*="del('pay'"],html.na [onclick*="del('dep'"],html.na [onclick*="editE('dep'"]{display:none!important}
@@ -2874,7 +2874,7 @@ async function bzImg(){if(BV==null)return;toast('ছবি তৈরি হচ�
 async function cap(k){
  await (document.fonts&&document.fonts.ready);
  const box=$('#cap');box.innerHTML=k.startsWith('m:')?memRep(k.slice(2)):k.startsWith('v:')?bzVoucher(k.slice(2),false):R(k,false);box.querySelectorAll('details').forEach(d=>d.open=true);
- let brk=[];const el0=box.firstElementChild;let SC=3;const h0=el0.scrollHeight||1000;while(SC>1.5&&794*SC*h0*SC>12e6)SC-=.25;
+ let brk=[];const el0=box.firstElementChild;let SC=2;const h0=el0.scrollHeight||1000;while(SC>1.25&&794*SC*h0*SC>5e6)SC-=.25;
  try{await libs();const c=await html2canvas(box.firstElementChild,{scale:SC,backgroundColor:'#fff',onclone:d=>{
    d.documentElement.setAttribute('data-theme','light');
    const cp=d.getElementById('cap');cp.style.cssText='position:absolute;left:0;top:0;width:794px';
@@ -2955,7 +2955,7 @@ async function dlPdf(ks){toast('PDF তৈরি হচ্ছে…');
    while(y<H-1){let e=Math.min(H,y+ph);if(e<H){const ok=brk.filter(p=>p>y+ph*0.35&&p<=e);if(ok.length)e=ok[ok.length-1]}
     const hh=Math.max(1,Math.round(e-y)),sl=document.createElement('canvas');sl.width=c.width;sl.height=hh;
     const x=sl.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,sl.width,hh);x.drawImage(c,0,Math.round(y),c.width,hh,0,0,c.width,hh);
-    if(!first)pdf.addPage();first=0;pdf.addImage(sl.toDataURL('image/jpeg',.96),'JPEG',M,MT,W,hh*sc);y=Math.round(y)+hh}}
+    if(!first)pdf.addPage();first=0;pdf.addImage(sl.toDataURL('image/jpeg',.85),'JPEG',M,MT,W,hh*sc);y=Math.round(y)+hh}}
   {const tp=pdf.getNumberOfPages(),gen=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
    for(let i=1;i<=tp;i++){pdf.setPage(i);
     if(i>1){pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(11,77,61);pdf.text('MESS MONITOR',M,9);pdf.setFont('helvetica','normal');pdf.setTextColor(95,112,104);pdf.text('Monthly Report  |  '+S.month,210-M,9,{align:'right'});pdf.setDrawColor(11,77,61);pdf.setLineWidth(.4);pdf.line(M,11.2,210-M,11.2);pdf.setDrawColor(201,162,74);pdf.setLineWidth(.2);pdf.line(M,12,210-M,12)}
