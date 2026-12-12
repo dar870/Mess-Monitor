@@ -2374,7 +2374,7 @@ document.addEventListener('click',e=>{const r=msRow();if(r&&!MEDIT&&r.classList.
 function monSync(){const i=document.getElementById('mon'),t=document.getElementById('monT');if(!i||!t)return;let en=false;try{en=LANG=='en'}catch(e){}
  const v=/^\d{4}-\d{2}$/.test(i.value)?i.value:(typeof S!='undefined'&&S.month);if(!v)return;
  try{t.textContent=new Date(v+'-01T00:00:00Z').toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'})}catch(e){t.textContent=v}}
-function chM(v){setTimeout(monSync,0);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(v||'')){$('#mon').value=S.month;return}{if(v!==S.month&&Object.keys(pend).length)saveM();eid=null;pend={};S.month=v;negSeen=new Set();for(const q of ['meals','bazar','costs','dep','pay'])S.c[q]={};payReset();sub();$('#form').innerHTML=form(cur);FSIG=fsig(cur)}}
+function chM(v){setTimeout(monSync,0);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(v||'')){$('#mon').value=S.month;return}{if(v!==S.month&&Object.keys(pend).length)saveM();eid=null;pend={};S.month=v;try{sessionStorage.setItem('messMon',v);sessionStorage.setItem('messNavT',Date.now())}catch(e){}negSeen=new Set();for(const q of ['meals','bazar','costs','dep','pay'])S.c[q]={};payReset();sub();$('#form').innerHTML=form(cur);FSIG=fsig(cur)}}
 
 let _cc=null;
 function calc(){
@@ -2735,7 +2735,7 @@ function dayUI(C){const d=dd();
 <div class="nt" style="margin-top:12px">+/− চাপলেই সাথে সাথে সংরক্ষণ হয়। অর্ধেক মিলের জন্য সংখ্যার ঘরে ০.৫ লিখুন। ছোট ফোঁটা মানে ওই দিন মিল আছে।</div>
 <details ${mOpen?'open':''} ontoggle="mOpen=this.open"><summary style="cursor:pointer;font-weight:600;margin-top:10px">পুরো মাসের মিলের তালিকা (প্রতিদিন এড / মুছুন)</summary>${monthT(C)}</details></div>`}
 const IC={dash:'🏠',members:'👥',meals:'🍽️',bazar:'🛒',costs:'💡',dep:'💰',sum:'📊'};
-function go(k){const sw=k!==cur;eid=null;cur=k;$('#view').className=k=='dash'||k=='meals'?'sc nb':'sc';flt='';const q=$('#q');q.value='';q.style.display=['members','bazar','costs','dep'].includes(k)?'':'none';$('#tabs').innerHTML=P.map(([x,t])=>`<button class="${x==k?'on':''}" onclick="go('${x}')"><i>${IC[x]}</i><span>${t}</span></button>`).join('');$('#form').innerHTML=form(k);FSIG=fsig(k);syncAdm();setView(R(k,true),true,sw);fixSc()}
+function go(k){try{sessionStorage.setItem('messTab',k);sessionStorage.setItem('messNavT',Date.now())}catch(e){}const sw=k!==cur;eid=null;cur=k;$('#view').className=k=='dash'||k=='meals'?'sc nb':'sc';flt='';const q=$('#q');q.value='';q.style.display=['members','bazar','costs','dep'].includes(k)?'':'none';$('#tabs').innerHTML=P.map(([x,t])=>`<button class="${x==k?'on':''}" onclick="go('${x}')"><i>${IC[x]}</i><span>${t}</span></button>`).join('');$('#form').innerHTML=form(k);FSIG=fsig(k);syncAdm();setView(R(k,true),true,sw);fixSc()}
 function add(k){
  if(k=='dep'&&!isAdm())return toast('শুধু অ্যাডমিন জমা ও লেনদেন বদলাতে পারেন');
  if(k=='members'&&!isAdm())return toast(ADM_MSG);
@@ -3023,7 +3023,13 @@ let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e
 addEventListener('appinstalled',()=>{closeModal('installModal');toast('অ্যাপ ইনস্টল হয়েছে ✓')});
 async function pwaInstall(){if(!dip)return;dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$('#pwaBox').style.display='none'}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
-$('#mon').value=S.month;monSync();msSync();go('dash');init();
+let __t0='dash';try{history.scrollRestoration='manual'}catch(e){}
+try{if(Date.now()-(+sessionStorage.getItem('messNavT')||0)<216e5){const m=sessionStorage.getItem('messMon');if(/^\d{4}-(0[1-9]|1[0-2])$/.test(m||''))S.month=m;const t=sessionStorage.getItem('messTab');if(P.some(x=>x[0]===t))__t0=t;const y=JSON.parse(sessionStorage.getItem('messY')||'null');if(y&&y.k===__t0&&y.y>40)window.__ry={k:__t0,y:y.y,t:Date.now()}}}catch(e){}
+$('#mon').value=S.month;monSync();msSync();go(__t0);init();
+(function(){const sv=()=>{if(window.__ry)return;try{sessionStorage.setItem('messY',JSON.stringify({k:cur,y:Math.round(window.scrollY)}))}catch(e){}};addEventListener('pagehide',sv);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sv()});
+ if(!window.__ry)return;const r=window.__ry,stop=()=>{window.__ry=null;clearInterval(iv)};
+ const iv=setInterval(()=>{const v=document.getElementById('view');if(Date.now()-r.t>9000||cur!==r.k){stop();return}if(!v||!v.children.length||v.querySelector('.sk'))return;if(document.documentElement.scrollHeight>=r.y+innerHeight-2){stop();scrollTo(0,r.y)}},250);
+ ['touchstart','wheel','keydown','mousedown'].forEach(e=>addEventListener(e,()=>{if(window.__ry)stop()},{once:true,passive:true}))})();
 </script><script>
 (function(){
 'use strict';
