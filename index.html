@@ -2511,7 +2511,7 @@ function payMemFill(id){closeModal('payMemModal');payFill(id)}
 function payMemDel(pid,mid,b){const first=!b.dataset.s;del('pay',pid,b);if(!first)payMem(mid)}
 function payEdit(id){if(!isAdm())return toast('শুধু অ্যাডমিন জমা ও লেনদেন বদলাতে পারেন');const x=S.c.pay[id];if(!x)return;pEid=id;PF={...x};payShow()}
 function payAdd(){if(!isAdm())return toast('শুধু অ্যাডমিন জমা ও লেনদেন বদলাতে পারেন');const g=k=>$('#p_'+k).value.trim(),from=g('from'),to=g('to'),amt=g('amt');
- if(n(amt)<=0)return toast('টাকার পরিমাণ দিন');if(from===to)return toast('কে দিলেন আর কাকে দিলেন আলাদা হতে হবে');
+ if(n(amt)<=0)return toast('টাকার পরিমাণ দিন');if(n(amt)>1e7)return toast('টাকার পরিমাণ অস্বাভাবিক বেশি, আবার দেখুন');if(from===to)return toast('কে দিলেন আর কাকে দিলেন আলাদা হতে হবে');
  const edit=!!pEid;put('pay',pEid||uid(),{t:Date.now(),from,to,amt,d:g('d'),way:g('way'),note:g('note')});payReset();go('sum');toast(edit?'আপডেট হয়েছে ✓':'লেনদেন যোগ হয়েছে ✓')}
 const SEC={'বাজারের খাতওয়ারি ব্যয়':['🛒','245,158,11'],'ফিক্সড বিলের খাত':['💡','234,88,12'],'মাসভিত্তিক মোট ব্যয় তুলনা (বাজার + খরচ)':['📈','14,165,233'],'সদস্যদের বর্তমান অবস্থান (পাবেন + / দিবেন −)':['👥','6,182,212'],'আজকের সারাংশ':['☀️','234,179,8'],'মিল রেট ও হিসাব এক নজরে':['📊','139,92,246'],'এই মাসের সেরা':['🏆','244,63,94'],'সর্বোচ্চ বাজারকারী':['🥇','16,185,129'],'সাম্প্রতিক এন্ট্রি':['🕒','168,85,247']};
 const hx=b=>`<div class="hx">${b.replace(/<h3>(.*?)<\/h3>/g,(m,t)=>{const [,ic,c]=[['বিস্তারিত','📋','16,185,129'],['স্টেটমেন্ট','🧑‍🤝‍🧑','139,92,246'],['দিনভিত্তিক','📅','14,165,233'],['খাতওয়ারি','🧾','245,158,11'],['সদস্যভিত্তিক','📊','244,63,94'],['লেনদেন','💸','6,182,212'],['পরিশোধ','🤝','6,182,212'],['বাজারের তালিকা','🛒','245,158,11'],['জমার তালিকা','💰','14,165,233'],['বিলের তালিকা','💡','234,88,12'],['সদস্যদের তালিকা','👥','6,182,212'],['জনপ্রতি অন্যান্য','👥','6,182,212'],['আলাদা হিসাব','✏️','234,88,12']].find(x=>t.includes(x[0]))||['','📌','16,185,129'];return `<h3 style="--c:${c}"><i>${ic}</i>${t.replace(/^[^\u0980-\u09FF]+/,'')}</h3>`}).replace(/<table>/g,'<div class="tw"><table>').replace(/<\/table>/g,'</table></div>')}</div>`;
@@ -2753,7 +2753,7 @@ function add(k){
  const g=i=>$('#'+i)?$('#'+i).value.trim():'',t=Date.now();
  if(k!='members'&&k!='costs'&&!L('members').length)return toast('আগে সদস্য যোগ করুন');
  if(k=='members'){if(!g('a1'))return;const ex=eid&&S.c.members[eid];ex?put(k,eid,{name:g('a1'),ph:g('a2'),room:g('a3'),note:g('a4')},true):put(k,uid(),{t,name:g('a1'),ph:g('a2'),room:g('a3'),note:g('a4'),per:[{a:S.month,b:''}]})}
- else{if(n(g('a3'))<=0)return toast('সঠিক টাকার পরিমাণ দিন');
+ else{if(n(g('a3'))<=0)return toast('সঠিক টাকার পরিমাণ দিন');if(n(g('a3'))>1e7)return toast('টাকার পরিমাণ অস্বাভাবিক বেশি, আবার দেখুন');
   if((g('a1')||'').slice(0,7)!==S.month)return toast('তারিখ এই মাসের ভেতরে দিন');
   if(k=='bazar')put(k,eid||uid(),{t,d:g('a1'),m:g('fm'),cat:g('a5'),item:g('a2'),amt:g('a3')},!!eid);
   if(k=='costs'){if(!g('a2'))return;const sp={},mn={};let ts=0,hm=0;spBoxes().forEach(o=>{const v=n(o.e.value);if(v>0){sp[o.m.id]=v;ts+=v}if(o.e.dataset.m){mn[o.m.id]=1;hm++}});
@@ -2831,7 +2831,7 @@ async function allData(){
   for(const m of ms)for(const k of ['meals','bazar','costs','dep','pay'])all[k+'_'+m]=await get(k+'_'+m)}
  else for(const k of Object.keys(S.c))all[path(k)]=S.c[k];
  return{v:2,month:S.month,c:{},all}}
-async function bk(){if(!admOnly())return;try{sv(`mess-backup-${today()}.json`,new Blob([JSON.stringify(await allData())],{type:'application/json'}));try{localStorage.setItem('messGB',Date.now())}catch(_){}}catch(e){toast('ব্যাকআপ নেওয়া যায়নি')}}
+async function bk(){if(!admOnly())return;try{const ok=await sv(`mess-backup-${today()}.json`,new Blob([JSON.stringify(await allData())],{type:'application/json'}));if(ok){try{localStorage.setItem('messGB',Date.now())}catch(_){}}}catch(e){toast('ব্যাকআপ নেওয়া যায়নি')}}
 async function applyBackup(o){
  if(!admOnly())return;
  if(!o||!o.c)throw 0;
@@ -2946,22 +2946,22 @@ function fileDlg(name,blob){return new Promise(res=>{
  o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px';
  const c=document.createElement('div');
  c.style.cssText='background:var(--cd,#fff);color:var(--tx,#111);border:1px solid var(--bd,#ddd);border-radius:18px;padding:18px;max-width:380px;width:100%';
- const done=()=>{o.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);res()};
+ let saved=false;const done=()=>{o.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);res(saved)};
  c.innerHTML='<h3 style="margin:0 0 6px">✅ ফাইল তৈরি হয়েছে</h3><p class="hint" style="margin:0 0 12px;word-break:break-all">'+esc(name)+'</p>';
  const mk=(t,cls,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(cls)b.className=cls;b.style.cssText='display:block;width:100%;margin:6px 0';b.onclick=fn;c.appendChild(b)};
- mk('⬇️ ডাউনলোড করুন','pr',()=>{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();toast('ডাউনলোড শুরু হয়েছে — ফোনের Downloads ফোল্ডার দেখুন')});
+ mk('⬇️ ডাউনলোড করুন','pr',()=>{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();saved=true;toast('ডাউনলোড শুরু হয়েছে — ফোনের Downloads ফোল্ডার দেখুন')});
  let sf=null;try{sf=new File([blob],name,{type:blob.type})}catch(e){}
- if(sf&&navigator.canShare&&navigator.canShare({files:[sf]}))mk('📤 শেয়ার / অন্য অ্যাপে সেভ','',async()=>{try{await navigator.share({files:[sf]})}catch(e){}});
+ if(sf&&navigator.canShare&&navigator.canShare({files:[sf]}))mk('📤 শেয়ার / অন্য অ্যাপে সেভ','',async()=>{try{await navigator.share({files:[sf]});saved=true}catch(e){}});
  mk('👁️ খুলে দেখুন','',()=>{window.open(url,'_blank')});
  mk('বন্ধ করুন','',done);
  o.onclick=e=>{if(e.target==o)done()};o.appendChild(c);document.body.appendChild(o)})}
 async function sv(name,blob){
  const d=window.claude?await claude.use('downloads'):null;
  if(!d){
-  if(!blob){toast('ফাইল তৈরি হয়নি, আবার চেষ্টা করুন');return}
-  try{if(matchMedia('(pointer:coarse)').matches||sessionStorage.getItem('inApp')==='1'||matchMedia('(display-mode: standalone)').matches){await fileDlg(name,blob);return}}catch(e){}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
- try{await d.save({filename:name,data:blob})}catch(e){if(!e||e.code!=='declined')toast('সেভ করা যায়নি')}}
+  if(!blob){toast('ফাইল তৈরি হয়নি, আবার চেষ্টা করুন');return false}
+  try{if(matchMedia('(pointer:coarse)').matches||sessionStorage.getItem('inApp')==='1'||matchMedia('(display-mode: standalone)').matches){return !!(await fileDlg(name,blob))}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true}
+ try{await d.save({filename:name,data:blob});return true}catch(e){if(!e||e.code!=='declined')toast('সেভ করা যায়নি');return false}}
 async function dlImg(k){toast('ছবি তৈরি হচ্ছে…');
  try{const b=await capBlob(k);await sv(`mess-${S.month}-${k}.png`,b)}catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'ছবি তৈরি করা যায়নি')}}
 async function payImg(){
