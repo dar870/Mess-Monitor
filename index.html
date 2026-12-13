@@ -1685,6 +1685,13 @@ html.lk #lock{display:flex}
 @media(prefers-reduced-motion:reduce){.sk-b{animation:none}}
 .en{content-visibility:auto;contain-intrinsic-size:auto 76px}
 #cap .en,#cap .pi .en{content-visibility:visible!important}
+
+/* অ্যাপ চালুর স্প্ল্যাশ: আগে থেকে লগইন থাকলে লগইন পেজ ঝলক না দেখিয়ে এটি দেখায় */
+#spl{position:fixed;inset:0;z-index:19;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--mu,#4b5f56);font-size:14px;transition:opacity .18s}
+#spl.out{opacity:0;pointer-events:none}
+.spl-r{width:34px;height:34px;border-radius:50%;border:3px solid var(--bd);border-top-color:#2f7a5e;animation:splr .8s linear infinite}
+@keyframes splr{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spl-r{animation-duration:2.4s}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#064e3b">
 
@@ -1951,9 +1958,12 @@ function lgReset(){lgHide();resetLogo()}
 document.addEventListener('click',e=>{if(!e.target.closest('#lgm'))lgHide()});
 function resetLogo(){if(!isAdm())return toast('শুধু অ্যাডমিন লোগো বদলাতে পারেন');const o={...(S.c.cfg.main||{})};delete o.logo;put('cfg','main',o);refresh();syncLogo();toast('ডিফল্ট লোগো ফিরে এসেছে ✓')}
 let st;const setMess=v=>{if(!isAdm())return;clearTimeout(st);st=setTimeout(()=>put('cfg','main',{mess:v},true),500)};
+const hasHint=()=>{try{return localStorage.getItem('messAuthHint')==='1'}catch(e){return false}};
+function showSplash(){try{if(document.getElementById('spl'))return;const d=document.createElement('div');d.id='spl';d.setAttribute('role','status');d.innerHTML='<div class="spl-r"></div><div class="spl-t">লোড হচ্ছে…</div>';document.body.appendChild(d);setTimeout(()=>{if(document.getElementById('spl')){hideSplash();if(!ME)document.getElementById('auth').style.display='flex'}},15000)}catch(e){}}
+function hideSplash(){const d=document.getElementById('spl');if(!d)return;d.classList.add('out');setTimeout(()=>{try{d.remove()}catch(e){}},200)}
 async function init(){
  try{DB=window.claude?await claude.use('db'):null}catch(e){DB=null}
- if(!DB&&FB.apiKey){$('#auth').style.display='flex';if(await fbInit())return;$('#ae').textContent='সার্ভার লোড হয়নি। ইন্টারনেট চালু করুন — সংযোগ ফিরলেই পেজ নিজে থেকে রিলোড হবে।';$('#bd').textContent='সংযোগ নেই';addEventListener('online',()=>location.reload(),{once:true});return}
+ if(!DB&&FB.apiKey){if(hasHint())showSplash();else $('#auth').style.display='flex';if(await fbInit())return;hideSplash();$('#auth').style.display='flex';$('#ae').textContent='সার্ভার লোড হয়নি। ইন্টারনেট চালু করুন — সংযোগ ফিরলেই পেজ নিজে থেকে রিলোড হবে।';$('#bd').textContent='সংযোগ নেই';addEventListener('online',()=>location.reload(),{once:true});return}
  $('#bd').textContent=DB?'● লাইভ সিঙ্ক':(window.__cfgMissing?'⚠️ config.js পাওয়া যায়নি — অফলাইন (শুধু এই ফোন)':'অফলাইন (শুধু এই ফোন)');if(!DB&&window.__cfgMissing)setTimeout(()=>toast('⚠️ config.js ফাইল লোড হয়নি, তাই অন্যদের সাথে সিঙ্ক হচ্ছে না'),1200);sub();if(!DB)bkRemind()}
 function bkRemind(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}try{if(Object.keys(LS).length&&Date.now()-(+localStorage.getItem('messGB')||0)>7*864e5)setTimeout(()=>toast('💾 অফলাইন ডাটা শুধু এই ফোনে আছে — ব্যাকআপ (JSON) নামিয়ে রাখুন'),3500)}catch(e){}}
 /* SRI: jsPDF-এর হ্যাশ বসাতে নিচের খালি জায়গায় 'sha512-...' লিখুন (README দেখুন); খালি থাকলে শুধু ওই ফাইলে যাচাই হবে না */
@@ -1976,7 +1986,7 @@ const ldT=(u,n)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('time
 async function fbInit(){try{const b='https://www.gstatic.com/firebasejs/10.12.2/';await ldT(b+'firebase-app-compat.js');await Promise.all([ldT(b+'firebase-auth-compat.js'),ldT(b+'firebase-firestore-compat.js')]);
  firebase.initializeApp(FB);if(window.MESS_APPCHECK_KEY){try{await ldT(b+'firebase-app-check-compat.js');firebase.appCheck().activate(window.MESS_APPCHECK_KEY,true)}catch(e){}}drv=firebase.initializeApp(FB,'drive');await drv.auth().setPersistence('none');FBM=true;const fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
  firebase.auth().onAuthStateChanged(u=>{if(u){enterMess(u,fs)}
-  else{PFX='';MID=null;ME=null;MESSDOC=null;ACC={};stopMess();$('#setup').style.display='none';$('#acb').style.display='none';un.forEach(x=>x());un=[];DB=null;Object.keys(S.c).forEach(k=>S.c[k]={});$('#auth').style.display='flex';$('#lo').style.display='none';refresh()}});return true}catch(e){return false}}
+  else{hideSplash();try{localStorage.removeItem('messAuthHint')}catch(e){}PFX='';MID=null;ME=null;MESSDOC=null;ACC={};stopMess();$('#setup').style.display='none';$('#acb').style.display='none';un.forEach(x=>x());un=[];DB=null;Object.keys(S.c).forEach(k=>S.c[k]={});$('#auth').style.display='flex';$('#lo').style.display='none';refresh()}});return true}catch(e){return false}}
 let amode='in';
 const AERR={'auth/invalid-credential':'ইমেইল বা পাসওয়ার্ড ভুল','auth/wrong-password':'পাসওয়ার্ড ভুল','auth/user-not-found':'এই ইমেইলে অ্যাকাউন্ট নেই','auth/invalid-email':'ইমেইলটি সঠিক নয়','auth/email-already-in-use':'এই ইমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন','auth/weak-password':'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন','auth/too-many-requests':'অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন','auth/network-request-failed':'ইন্টারনেট সংযোগ নেই','auth/missing-password':'পাসওয়ার্ড দিন','auth/popup-closed-by-user':'লগইন বাতিল হয়েছে','auth/operation-not-allowed':'এই লগইন পদ্ধতি Firebase-এ চালু নেই','auth/popup-blocked':'পপআপ ব্লক হয়েছে, আবার চেষ্টা করুন','auth/cancelled-popup-request':'লগইন বাতিল হয়েছে','auth/unauthorized-domain':'এই ডোমেইন Firebase-এ অনুমোদিত নয়','auth/operation-not-supported-in-this-environment':'এই ব্রাউজারে পপআপ লগইন চলে না'};
 const aerr=(p,x)=>{$('#ae').textContent=p+': '+(AERR[x.code]||x.code||x.message)};
@@ -2021,9 +2031,9 @@ async function loadInv0(){
   else if(hasJunk){await mr.update(junk)}
   INV[mid]=c;return c}catch(e){return null}}
 function stopMess(){if(unI){unI();unI=null}if(unM){unM();unM=null}if(unA){unA();unA=null}if(unR){unR();unR=null;REQ={}}}
-function showSetup(){$('#bd').textContent='মেস বাছাই করুন';$('#acb').style.display='none';$('#setup').style.display='flex'}
+function showSetup(){hideSplash();$('#bd').textContent='মেস বাছাই করুন';$('#acb').style.display='none';$('#setup').style.display='flex'}
 async function enterMess(u,fs){
- ME=u;FS=fs;$('#auth').style.display='none';$('#lo').style.display='';$('#bd').textContent='লোড হচ্ছে…';
+ ME=u;FS=fs;try{localStorage.setItem('messAuthHint','1')}catch(e){}$('#auth').style.display='none';$('#lo').style.display='';$('#bd').textContent='লোড হচ্ছে…';
  try{
   const us=await fs.collection('users').doc(u.uid).get();
   let mid=us.exists?us.data().messId:null;
@@ -2033,10 +2043,10 @@ async function enterMess(u,fs){
    if(!mid)fs.collection('users').doc(u.uid).delete().catch(()=>{})}
   if(!mid){exitMess(true);return}
   startMess(mid)
- }catch(e){$('#bd').textContent='সংযোগ নেই';toast('তথ্য আনা যায়নি ('+(e.code||e.message)+')')}}
+ }catch(e){hideSplash();$('#bd').textContent='সংযোগ নেই';toast('তথ্য আনা যায়নি ('+(e.code||e.message)+')')}}
 function showSkel(){try{const v=document.getElementById('view');if(!v||v.children.length)return;_vh=null;v.innerHTML='<div class="sk" aria-hidden="true"><div class="sk-b" style="height:92px"></div><div class="sk-b" style="height:70px"></div><div class="sk-b" style="height:70px"></div><div class="sk-b" style="height:70px"></div></div>';
  setTimeout(()=>{const w=document.getElementById('view');if(w&&w.querySelector('.sk')){_vh=null;w.innerHTML='<div class="nt" style="text-align:center;padding:26px 12px">তথ্য আসতে দেরি হচ্ছে। ইন্টারনেট সংযোগ দেখে <a href="#" onclick="location.reload();return false">রিলোড করুন</a>।</div>'}},12000)}catch(e){}}
-function startMess(mid){showSkel();
+function startMess(mid){showSkel();hideSplash();
  MID=mid;PFX='messes/'+mid+'/';DB=FS;$('#setup').style.display='none';$('#acb').style.display='';
  $('#bd').textContent='● লাইভ সিঙ্ক · '+ME.email;listenMess();sub()}
 function listenMess(){
