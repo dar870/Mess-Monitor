@@ -1695,6 +1695,10 @@ html.lk #lock{display:flex}
 .spl-r{width:34px;height:34px;border-radius:50%;border:3px solid var(--bd);border-top-color:#2f7a5e;animation:splr .8s linear infinite}
 @keyframes splr{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spl-r{animation-duration:2.4s}}
+
+/* চালুর সময় (লগইন যাচাই চলাকালীন): অ্যাপের আসল কাঠামো ও ধূসর বাক্স দেখায়, ট্যাপ বন্ধ থাকে */
+html.boot body{pointer-events:none}
+html.boot #lock{pointer-events:auto}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#064e3b">
 
@@ -1965,10 +1969,12 @@ const _TM={};const _pm=k=>{try{_TM[k]=Math.round(performance.now())}catch(e){}};
 function _perfShow(){if(_TM.shown||location.hash!=='#perf')return;_TM.shown=1;setTimeout(()=>alert('খোলার সময় (ms)\n'+Object.entries(_TM).filter(x=>x[0]!=='shown').map(x=>x[0]+': '+x[1]).join('\n')),400)}
 const hasHint=()=>{try{return localStorage.getItem('messAuthHint')==='1'}catch(e){return false}};
 function showSplash(){try{if(document.getElementById('spl'))return;const d=document.createElement('div');d.id='spl';d.setAttribute('role','status');d.innerHTML='<div class="spl-r"></div><div class="spl-t">লোড হচ্ছে…</div>';document.body.appendChild(d);setTimeout(()=>{if(document.getElementById('spl')){hideSplash();if(!ME)document.getElementById('auth').style.display='flex'}},15000)}catch(e){}}
-function hideSplash(){const d=document.getElementById('spl');if(!d)return;d.classList.add('out');setTimeout(()=>{try{d.remove()}catch(e){}},200)}
+function bootShell(){try{document.documentElement.classList.add('boot');_vh=null;const v=document.getElementById('view');if(v)v.innerHTML='<div class="sk" aria-hidden="true"><div class="sk-b" style="height:92px"></div><div class="sk-b" style="height:70px"></div><div class="sk-b" style="height:70px"></div><div class="sk-b" style="height:70px"></div></div>';setTimeout(()=>{if(document.documentElement.classList.contains('boot')){endBoot();if(!ME)document.getElementById('auth').style.display='flex'}},15000)}catch(e){}}
+function endBoot(){document.documentElement.classList.remove('boot')}
+function hideSplash(){endBoot();const d=document.getElementById('spl');if(!d)return;d.classList.add('out');setTimeout(()=>{try{d.remove()}catch(e){}},200)}
 async function init(){_pm('init');
  try{DB=window.claude?await claude.use('db'):null}catch(e){DB=null}
- if(!DB&&FB.apiKey){if(hasHint())showSplash();else $('#auth').style.display='flex';if(await fbInit())return;hideSplash();$('#auth').style.display='flex';$('#ae').textContent='সার্ভার লোড হয়নি। ইন্টারনেট চালু করুন — সংযোগ ফিরলেই পেজ নিজে থেকে রিলোড হবে।';$('#bd').textContent='সংযোগ নেই';addEventListener('online',()=>location.reload(),{once:true});return}
+ if(!DB&&FB.apiKey){if(hasHint())bootShell();else $('#auth').style.display='flex';if(await fbInit())return;hideSplash();$('#auth').style.display='flex';$('#ae').textContent='সার্ভার লোড হয়নি। ইন্টারনেট চালু করুন — সংযোগ ফিরলেই পেজ নিজে থেকে রিলোড হবে।';$('#bd').textContent='সংযোগ নেই';addEventListener('online',()=>location.reload(),{once:true});return}
  $('#bd').textContent=DB?'● লাইভ সিঙ্ক':(window.__cfgMissing?'⚠️ config.js পাওয়া যায়নি — অফলাইন (শুধু এই ফোন)':'অফলাইন (শুধু এই ফোন)');if(!DB&&window.__cfgMissing)setTimeout(()=>toast('⚠️ config.js ফাইল লোড হয়নি, তাই অন্যদের সাথে সিঙ্ক হচ্ছে না'),1200);sub();if(!DB)bkRemind()}
 function bkRemind(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}try{if(Object.keys(LS).length&&Date.now()-(+localStorage.getItem('messGB')||0)>7*864e5)setTimeout(()=>toast('💾 অফলাইন ডাটা শুধু এই ফোনে আছে — ব্যাকআপ (JSON) নামিয়ে রাখুন'),3500)}catch(e){}}
 /* SRI: jsPDF-এর হ্যাশ বসাতে নিচের খালি জায়গায় 'sha512-...' লিখুন (README দেখুন); খালি থাকলে শুধু ওই ফাইলে যাচাই হবে না */
@@ -2052,18 +2058,18 @@ async function enterMess(u,fs){
   if(!mid){exitMess(true);return}
   startMess(mid)
  }catch(e){hideSplash();$('#bd').textContent='সংযোগ নেই';toast('তথ্য আনা যায়নি ('+(e.code||e.message)+')')}}
-function showSkel(){try{const v=document.getElementById('view');if(!v||v.children.length)return;_vh=null;v.innerHTML='<div class="sk" aria-hidden="true"><div class="sk-b" style="height:92px"></div><div class="sk-b" style="height:70px"></div><div class="sk-b" style="height:70px"></div><div class="sk-b" style="height:70px"></div></div>';
- setTimeout(()=>{const w=document.getElementById('view');if(w&&w.querySelector('.sk')){_vh=null;w.innerHTML='<div class="nt" style="text-align:center;padding:26px 12px">তথ্য আসতে দেরি হচ্ছে। ইন্টারনেট সংযোগ দেখে <a href="#" onclick="location.reload();return false">রিলোড করুন</a>।</div>'}},12000)}catch(e){}}
+function showSkel(){try{const v=document.getElementById('view');if(!v)return;_vh=null;window.__sk=true;v.innerHTML='<div class="sk" aria-hidden="true"><div class="sk-b" style="height:92px"></div><div class="sk-b" style="height:70px"></div><div class="sk-b" style="height:70px"></div><div class="sk-b" style="height:70px"></div></div>';
+ setTimeout(()=>{const w=document.getElementById('view');if(w&&w.querySelector('.sk')){_vh=null;window.__sk=false;w.innerHTML='<div class="nt" style="text-align:center;padding:26px 12px">তথ্য আসতে দেরি হচ্ছে। ইন্টারনেট সংযোগ দেখে <a href="#" onclick="location.reload();return false">রিলোড করুন</a>।</div>'}},12000)}catch(e){}}
 function startMess(mid){_pm('mess');showSkel();hideSplash();
  MID=mid;PFX='messes/'+mid+'/';DB=FS;$('#setup').style.display='none';$('#acb').style.display='';
  $('#bd').textContent='● লাইভ সিঙ্ক · '+ME.email;listenMess();sub()}
 function listenMess(){
  stopMess();const mr=FS.collection('messes').doc(MID);
- unM=mr.onSnapshot(d=>{_pm('data');_perfShow();if(!d.exists){toast('মেসটি আর নেই');exitMess();return}MESSDOC=d.data();ensureRq();renderAcc();refresh()},
+ unM=mr.onSnapshot(d=>{_pm('data');window.__sk=false;_perfShow();if(!d.exists){toast('মেসটি আর নেই');exitMess();return}MESSDOC=d.data();ensureRq();renderAcc();refresh()},
   e=>{if(e&&e.code=='permission-denied'){toast('আপনি আর এই মেসের সদস্য নন');kick()}});
  unA=mr.collection('accounts').onSnapshot(q=>{ACC={};q.docs.forEach(x=>ACC[x.id]=x.data());renderAcc();try{if(typeof fillMenu=='function')fillMenu()}catch(e){}},()=>{})}
 function kick(){if(FS&&ME)FS.collection('users').doc(ME.uid).delete().catch(()=>{});exitMess()}
-function exitMess(quiet){CMP={};CMPQ.clear();CMPT={};
+function exitMess(quiet){window.__sk=false;CMP={};CMPQ.clear();CMPT={};
  stopMess();seenM.clear();un.forEach(x=>x());un=[];MID=null;MESSDOC=null;ACC={};PFX='';DB=null;
  Object.keys(S.c).forEach(k=>S.c[k]={});refresh();closeModal('accModal');showSetup()}
 async function createMess(){
@@ -2368,7 +2374,7 @@ function formBack(o){for(const[id,st]of Object.entries(o)){const e=document.getE
 let _rt;function refresh(){clearTimeout(_rt);_rt=setTimeout(refreshNow,80)}
 let _vh='';
 function setView(h,force,anim){
- const v=document.getElementById('view');if(!v)return;
+ const v=document.getElementById('view');if(!v)return;if(document.documentElement.classList.contains('boot')||window.__sk)return;
  if(!force&&!anim&&h===_vh)return;
  const sel='.ds,.rp,.sc,table',y=window.scrollY,sl=anim?[]:[...v.querySelectorAll(sel)].map(e=>e.scrollLeft);
  if(!anim)v.style.minHeight=v.offsetHeight+'px';
