@@ -1699,6 +1699,16 @@ html.lk #lock{display:flex}
 /* চালুর সময় (লগইন যাচাই চলাকালীন): অ্যাপের আসল কাঠামো ও ধূসর বাক্স দেখায়, ট্যাপ বন্ধ থাকে */
 html.boot body{pointer-events:none}
 html.boot #lock{pointer-events:auto}
+
+/* ট্যাব বদলের মোলায়েম অ্যানিমেশন: পাশ থেকে হালকা স্লাইড + ফেড, ট্যাব বোতামের রং ধীরে বদলায় */
+#view.fx>*{animation:fi2 .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fi2{from{opacity:0;transform:translateX(var(--dx,0px))}to{opacity:1;transform:none}}
+#view.fx{overflow-x:clip}
+#tabs button{transition:background-color .22s ease,color .22s ease,transform .12s ease}
+#tabs button i{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#tabs .on i{transform:translateY(-1px) scale(1.14)}
+#tabs button:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){#view.fx>*{animation:none!important}#tabs button,#tabs button i{transition:none!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#064e3b">
 
@@ -2759,7 +2769,7 @@ function dayUI(C){const d=dd();
 <div class="nt" style="margin-top:12px">+/− চাপলেই সাথে সাথে সংরক্ষণ হয়। অর্ধেক মিলের জন্য সংখ্যার ঘরে ০.৫ লিখুন। ছোট ফোঁটা মানে ওই দিন মিল আছে।</div>
 <details ${mOpen?'open':''} ontoggle="mOpen=this.open"><summary style="cursor:pointer;font-weight:600;margin-top:10px">পুরো মাসের মিলের তালিকা (প্রতিদিন এড / মুছুন)</summary>${monthT(C)}</details></div>`}
 const IC={dash:'🏠',members:'👥',meals:'🍽️',bazar:'🛒',costs:'💡',dep:'💰',sum:'📊'};
-function go(k){try{sessionStorage.setItem('messTab',k);sessionStorage.setItem('messNavT',Date.now())}catch(e){}const sw=k!==cur;eid=null;cur=k;$('#view').className=k=='dash'||k=='meals'?'sc nb':'sc';flt='';const q=$('#q');q.value='';q.style.display=['members','bazar','costs','dep'].includes(k)?'':'none';$('#tabs').innerHTML=P.map(([x,t])=>`<button class="${x==k?'on':''}" onclick="go('${x}')"><i>${IC[x]}</i><span>${t}</span></button>`).join('');$('#form').innerHTML=form(k);FSIG=fsig(k);syncAdm();setView(R(k,true),true,sw);fixSc()}
+function go(k){try{sessionStorage.setItem('messTab',k);sessionStorage.setItem('messNavT',Date.now())}catch(e){}const sw=k!==cur;try{const _a=P.findIndex(x=>x[0]===cur),_b=P.findIndex(x=>x[0]===k);document.getElementById('view').style.setProperty('--dx',(_b>=_a?16:-16)+'px')}catch(e){}eid=null;cur=k;$('#view').className=k=='dash'||k=='meals'?'sc nb':'sc';flt='';const q=$('#q');q.value='';q.style.display=['members','bazar','costs','dep'].includes(k)?'':'none';{const tb=$('#tabs');if(tb.dataset.sig==='1'&&tb.children.length===P.length)[...tb.children].forEach((b,i)=>b.classList.toggle('on',P[i][0]==k));else{tb.innerHTML=P.map(([x,t])=>`<button class="${x==k?'on':''}" onclick="go('${x}')"><i>${IC[x]}</i><span>${t}</span></button>`).join('');tb.dataset.sig='1'}}$('#form').innerHTML=form(k);FSIG=fsig(k);syncAdm();setView(R(k,true),true,sw);fixSc()}
 function add(k){
  if(k=='dep'&&!isAdm())return toast('শুধু অ্যাডমিন জমা ও লেনদেন বদলাতে পারেন');
  if(k=='members'&&!isAdm())return toast(ADM_MSG);
@@ -3033,7 +3043,7 @@ async function dlPdf(ks){toast('PDF তৈরি হচ্ছে…');
    pdf.setProperties({title:'Mess Monitor Report '+S.month,subject:'Monthly mess accounts report',author:'Mess Monitor',creator:'Mess Monitor'})}
   const _pb=pdf.output('blob');if(_pk)_bcPut(_pk,_pb);await sv(_fn,_pb)}catch(e){toast(libErr(e)?'ছবি/PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে আবার চেষ্টা করুন':'PDF তৈরি করা যায়নি')}}
 
-function dlg(msg,def){return new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';const p=def!==undefined;o.innerHTML='<div class="fm" style="display:block;max-width:340px;width:100%;margin:0"><p style="margin:0 0 10px;font-weight:600"></p>'+(p?'<input style="width:100%;margin-bottom:10px">':'')+'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="no">বাতিল</button><button class="pr ok">ঠিক আছে</button></div></div>';o.querySelector('p').textContent=msg;const i=o.querySelector('input');if(i)i.value=def;const fin=v=>{o.remove();res(v)};o.querySelector('.no').onclick=()=>fin(p?null:false);o.querySelector('.ok').onclick=()=>fin(p?i.value:true);o.onclick=e=>{if(e.target===o)fin(p?null:false)};o.onkeydown=e=>{if(e.key==='Escape')fin(p?null:false);else if(e.key==='Enter'&&p)fin(i.value)};document.body.appendChild(o);if(i)i.focus()})}
+function dlg(msg,def){return new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px';const p=def!==undefined;o.innerHTML='<div class="fm" style="display:block;max-width:340px;width:100%;margin:0"><p style="margin:0 0 10px;font-weight:600"></p>'+(p?'<input style="width:100%;margin-bottom:10px">':'')+'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="no">বাতিল</button><button class="pr ok">ঠিক আছে</button></div></div>';o.querySelector('p').textContent=msg;const i=o.querySelector('input');if(i)i.value=def;const fin=v=>{o.remove();res(v)};o.querySelector('.no').onclick=()=>fin(p?null:false);o.querySelector('.ok').onclick=()=>fin(p?i.value:true);o.onclick=e=>{if(e.target===o)fin(p?null:false)};o.onkeydown=e=>{if(e.key==='Escape')fin(p?null:false);else if(e.key==='Enter'&&p)fin(i.value)};document.body.appendChild(o);if(i)i.focus()})}
 async function renameMess(){if(!isAdm())return toast('শুধু অ্যাডমিন মেসের নাম বদলাতে পারেন');const v=await dlg('মেসের নাম',mess());if(v!==null&&v.trim()){put('cfg','main',{mess:v.trim()},true);refresh()}}
 function openModal(id){if(id=='shareModal'){$('#shTxt').value=shareText();$('#shLink').value=location.href.split('#')[0]}$('#'+id).classList.add('on')}
 function closeModal(id){$('#'+id).classList.remove('on')}
@@ -3150,7 +3160,7 @@ async function unlockOK(){fails=0;html.classList.remove('lk');LK&&LK.clear()}
 function showLock(){if(!pinOn())return;html.classList.add('lk');
  const li=$q('#lgb img'),logo=li&&/^(data:|https?:)/.test(li.getAttribute('src')||'')?li.getAttribute('src'):'';
  LK=mkPad($q('#lockPad'),{logo:logo,title:'অ্যাপ লক করা আছে',sub:'পিন দিন',forgot:true,
-  onForgot(){if(confirm(LANG=='en'?'Log out and remove the app lock?':'লগআউট করে অ্যাপ লক সরানো হবে। চালিয়ে যাবেন?')){LS.del('messPin');LS.del('messBio');html.classList.remove('lk');try{logout()}catch(e){}}},
+  async onForgot(){if(await dlg(LANG=='en'?'Log out and remove the app lock?':'লগআউট করে অ্যাপ লক সরানো হবে। চালিয়ে যাবেন?')){LS.del('messPin');LS.del('messBio');html.classList.remove('lk');try{logout()}catch(e){}}},
   async onFull(p,c){if(Date.now()<until){c.err('অনেক ভুল চেষ্টা। অপেক্ষা করুন '+Math.ceil((until-Date.now())/1000)+' সেকেন্ড');c.clear();return}
    if(await chk(p))return unlockOK();fails++;if(fails>=5){until=Date.now()+30000;fails=0}c.err('ভুল পিন, আবার চেষ্টা করুন');c.clear()}});
  if(LS.get('messBio')){const go=async()=>{if(await bioAuth())unlockOK()};LK.bio(go);setTimeout(go,350)}
