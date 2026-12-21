@@ -1716,6 +1716,14 @@ html.boot #lock{pointer-events:auto}
 
 <script>try{if(localStorage.getItem("messPin"))document.documentElement.classList.add("lk")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700;800&display=swap">
+<style>
+/* ছোট স্ক্রিনে লেখা কেটে যাওয়া ঠিক করা */
+@media (max-width:400px){
+  .hero .bt small{letter-spacing:.2px!important;font-size:9px!important}
+  .dtp select{padding-right:10px!important;padding-left:0!important;font-size:13px!important}
+  select#a5{font-size:13px!important;padding-left:6px!important;padding-right:2px!important}
+}
+</style>
 </head><body>
 <div class="hero"><div class="w"><div class="kb"><button id="kbb" type="button" onclick="kbMenu(event)" aria-label="আরও অপশন" title="আরও অপশন"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="kbm" class="kbm" style="display:none"><div class="mn-hd"><div class="mn-av" id="mnAv">?</div><div class="mn-who"><b id="mnNm">মেস ম্যানেজমেন্ট</b><small id="mnEm">অফলাইন মোড</small></div><span class="mn-rl" id="mnRl" style="display:none"></span></div><div class="mn-live"><span class="mn-bd" id="bd">লোড হচ্ছে…</span></div>
 <div class="mn-g" style="margin-top:10px">
