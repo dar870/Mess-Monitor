@@ -1875,19 +1875,7 @@ const dim=()=>{const[y,m]=S.month.split('-').map(Number);return new Date(y,m,0).
 const mN=()=>{try{return new Date(S.month+'-01').toLocaleDateString('bn-BD',{month:'long',year:'numeric',timeZone:'UTC'})}catch(e){return S.month}};
 const bd=(v,l)=>new Intl.NumberFormat('bn-BD',{useGrouping:false,minimumIntegerDigits:l||2}).format(+v),ds=d=>{if(!d)return'';const p=String(d).slice(0,10).split('-');return p.length<3?'':bd(p[2])+'/'+bd(p[1])+'/'+bd(p[0],4)};
 const today=()=>isoL().slice(0,10),uid=()=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',r=crypto.getRandomValues(new Uint8Array(20));return Array.from(r,x=>A[x%62]).join('')};
-/* ---- মাস লক ---- */
-const LK_MSG='🔒 এই মাস লক করা আছে। শুধু অ্যাডমিন বদলাতে পারবেন';let LKT=0;
-const isLocked=()=>!!(((S.c.cfg||{}).locks||{})[S.month]);
-function lockStop(k){if(!FBM||isAdm()||!isLocked()||(k&&!['meals','bazar','costs','dep','pay'].includes(k)))return false;LKT=0;toast(LK_MSG);LKT=Date.now()+1500;return true}
-function lockBar(){let e=document.getElementById('lockBar');const v=document.getElementById('view');if(!v)return;
- if(!e){e=document.createElement('div');e.id='lockBar';e.style.cssText='margin:8px 0;text-align:center';v.parentNode.insertBefore(e,v)}
- const on=isLocked(),show=FBM&&MID&&(isAdm()||on);e.style.display=show?'':'none';if(!show)return;
- const h=isAdm()?'<button type="button" onclick="lockToggle()" style="width:100%">'+(on?'🔒 মাস লক আছে · খুলতে চাপুন':'🔓 এই মাস লক করুন')+'</button>':'<div class="nt">'+LK_MSG+'</div>';
- if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
-async function lockToggle(){if(!FBM||!DB||!isAdm())return;const mo=S.month,on=isLocked();
- if(!await dlg(on?mo+' মাসের লক খুলবেন? সদস্যরা আবার পরিবর্তন করতে পারবেন।':mo+' মাস লক করবেন? সদস্যরা আর কোনো পরিবর্তন করতে পারবেন না।'))return;
- try{await DB.collection(PFX+'cfg').doc('locks').set({[mo]:!on},{merge:true});logAct('note','acc',mo+(on?' মাসের লক খোলা হয়েছে':' মাস লক করা হয়েছে'));toast(on?'লক খোলা হয়েছে ✓':'মাস লক হয়েছে ✓')}catch(e){toast('লক বদলানো যায়নি ('+(e.code||e.message)+')')}}
-const toast=t=>{if(t!==LK_MSG&&Date.now()<LKT)return;const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2800)};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2800)};
 const fl=(a,ed)=>{if(!ed||!flt)return a;const q=flt.toLowerCase();return a.filter(x=>[x.name,x.item,x.note,x.cat,x.ph,x.room,x.m?nm(x.m):''].join(' ').toLowerCase().includes(q))};
 const mess=()=>(S.c.cfg.main||{}).mess||'আমাদের মেস';
 /* ===== ফিক্সড বিল: একবার যোগ করলে প্রতি মাসে নিজে থেকে যোগ হয় =====
@@ -1899,6 +1887,7 @@ const fxMin=x=>{const a=(Array.isArray(x&&x.v)?x.v:[]).map(q=>q&&q.a).filter(Boo
 const fxVer=(x,mo)=>{const v=(Array.isArray(x&&x.v)?x.v:[]).filter(q=>q&&q.a&&q.a<=mo).sort((p,q)=>p.a.localeCompare(q.a));return v.length?v[v.length-1]:null};
 const fxOn=(x,mo)=>{const a=fxMin(x);return !!a&&a<=mo&&(!x.e||x.e>=mo)&&!(x.sk&&x.sk[mo])};
 function fxSave(b,id){
+   if(lockStop())return;
   if(id&&FBM&&DB&&typeof firebase!='undefined'){
    const x=b[id],ref=DB.collection(path('cfg')).doc('fixed');
    S.c.cfg.fixed={...(S.c.cfg.fixed||{}),b};MUT++;
@@ -1921,11 +1910,10 @@ function fxVirt(mo,have){mo=mo||S.month;have=have||S.c.costs||{};const out=[];
 let fxP=new Set();
 function fxSync(){
   if(!ldd.costs||!ldd.cfg||!S.month||S.month>nxM(today().slice(0,7)))return;
-  if(FBM&&!isAdm()&&isLocked())return;
   const mo=S.month;
   for(const[id,x]of Object.entries(FXB())){
    if(!SID.test(id)||!x||!fxOn(x,mo))continue;
-   const cid='fx_'+id;if(S.c.costs[cid])continue;
+   const cid='fx_'+id;if(isLocked()||S.c.costs[cid])continue;
    const v=fxVer(x,mo);if(!v||n(v.amt)<=0)continue;
    const mk=v=>({t:Date.now(),d:mo+'-01',name:v.name||'ফিক্সড বিল',m:v.m||'',note:v.note||'',amt:String(v.amt),fx:id,...(v.sp?{sp:v.sp,mn:v.mn||{}}:{})}),o=mk(v);
    if(FBM&&DB&&DB.runTransaction){
@@ -1958,7 +1946,7 @@ function fxResume(id){
  b[id]={...x,e:'',sk};fxSave(b,id);go(cur);toast('আবার চালু হয়েছে ✓')}
 
 let FBM=false,seenM=new Set();
-function markM(m){if(!FBM||!DB||!MRE.test(m||'')||seenM.has(m))return;seenM.add(m);DB.collection(path('cfg')).doc('months').set({list:{[m]:true}},{merge:true}).catch(()=>seenM.delete(m))}
+function markM(m){if(isLocked()||!FBM||!DB||!MRE.test(m||'')||seenM.has(m))return;seenM.add(m);DB.collection(path('cfg')).doc('months').set({list:{[m]:true}},{merge:true}).catch(()=>seenM.delete(m))}
 const LOGK={bazar:1,costs:1,dep:1,pay:1,members:1,cfg:1};
 function logTxt(k,o){o=o||{};const a=n(o.amt)?' · '+tk(o.amt):'';
  if(k=='bazar')return(o.item||o.cat||'বাজার')+a+(o.m?' ('+nm(o.m)+')':'');
@@ -1978,8 +1966,12 @@ function wbRun(fn){
   for(let i=0;i<q.length;i+=400){const b=DB.batch();
    q.slice(i,i+400).forEach(([r,v,mg])=>v===null?b.delete(r):mg?b.set(r,v,{merge:true}):b.set(r,v));
    b.commit().catch(()=>toast('সেভ হয়নি: এডিট অনুমতি নেই'))}}}
+const isLocked=()=>!!(FBM&&MESSDOC&&MESSDOC.locked);
+const lockStop=()=>{if(!isLocked())return false;setTimeout(()=>{toast('🔒 মেস লক আছে — কিছু বদলানো যাবে না');refresh()},60);return true};
+function lockUI(){let e=document.getElementById('lockB');const v=document.getElementById('view');if(!e){if(!v)return;e=document.createElement('div');e.id='lockB';e.setAttribute('role','status');e.textContent='🔒 মেস লক আছে — শুধু দেখা যাবে';e.style.cssText='margin:8px 0;padding:10px;border-radius:12px;background:#b45309;color:#fff;text-align:center;font-weight:700';v.parentNode.insertBefore(e,v)}e.style.display=isLocked()?'block':'none'}
+async function setLock(on){if(!isAdm())return toast('শুধু অ্যাডমিন লক করতে বা খুলতে পারেন');if(!await dlg(on?'মেস লক করবেন? লক খোলা পর্যন্ত কেউ কিছু বদলাতে পারবে না।':'মেসের লক খুলবেন?'))return;try{await FS.collection('messes').doc(MID).update({locked:on});logAct('note','acc',on?'মেস লক করা হয়েছে':'মেসের লক খোলা হয়েছে');toast(on?'মেস লক হয়েছে 🔒':'লক খোলা হয়েছে 🔓')}catch(e){toast('লক বদলানো যায়নি: '+(e&&e.code||''))}}
 function put(k,id,o,mg){
- if(lockStop(k))return;
+  if(lockStop())return;
  const had=!!S.c[k][id];
  S.c[k][id]=mg?{...(S.c[k][id]||{}),...o}:o;MUT++;
  if(LOGK[k]&&!NOLOG&&(k!='cfg'||id=='fixed'))logAct(had?'edit':'add',k,k=='cfg'?'ফিক্সড বিলের তালিকা':logTxt(k,S.c[k][id]));
@@ -1988,7 +1980,7 @@ function put(k,id,o,mg){
  const _q=NOLOG;if(DB){const _r=DB.collection(path(k)).doc(id);if(WQ)WQ.push([_r,o,!!mg]);else(mg?_r.set(o,{merge:true}):_r.set(o)).catch(()=>{if(!_q)toast('সেভ হয়নি: এডিট অনুমতি নেই')})}
  else{LS[path(k)]=S.c[k];saveLS()}}
 function rm(k,id){
- if(lockStop(k))return;
+  if(lockStop())return;
  const old=S.c[k][id];delete S.c[k][id];MUT++;
  if(LOGK[k]&&old&&k!='cfg')logAct('del',k,logTxt(k,old));
  if(FBM)autoDrive();
@@ -2043,7 +2035,7 @@ const ldT=(u,n)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('time
 async function fbInit(){try{const b='https://www.gstatic.com/firebasejs/10.12.2/';await ldT(b+'firebase-app-compat.js');await Promise.all([ldT(b+'firebase-auth-compat.js'),ldT(b+'firebase-firestore-compat.js')]);_pm('sdk');
  firebase.initializeApp(FB);if(window.MESS_APPCHECK_KEY){try{await ldT(b+'firebase-app-check-compat.js');firebase.appCheck().activate(window.MESS_APPCHECK_KEY,true)}catch(e){}}drv=firebase.initializeApp(FB,'drive');drv.auth().setPersistence('none').catch(()=>{});FBM=true;const fs=firebase.firestore();_pm('fsok');const pp=fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});pp.then(()=>_pm('pers'));
  firebase.auth().onAuthStateChanged(u=>{_pm('auth');if(u){pp.then(()=>enterMess(u,fs))}
-  else{hideSplash();try{localStorage.removeItem('messAuthHint')}catch(e){}PFX='';MID=null;ME=null;MESSDOC=null;ACC={};stopMess();$('#setup').style.display='none';$('#acb').style.display='none';un.forEach(x=>x());un=[];DB=null;Object.keys(S.c).forEach(k=>S.c[k]={});$('#auth').style.display='flex';$('#lo').style.display='none';refresh()}});return true}catch(e){return false}}
+  else{hideSplash();try{localStorage.removeItem('messAuthHint')}catch(e){}PFX='';MID=null;ME=null;MESSDOC=null;ACC={};stopMess();lockUI();$('#setup').style.display='none';$('#acb').style.display='none';un.forEach(x=>x());un=[];DB=null;Object.keys(S.c).forEach(k=>S.c[k]={});$('#auth').style.display='flex';$('#lo').style.display='none';refresh()}});return true}catch(e){return false}}
 let amode='in';
 const AERR={'auth/invalid-credential':'ইমেইল বা পাসওয়ার্ড ভুল','auth/wrong-password':'পাসওয়ার্ড ভুল','auth/user-not-found':'এই ইমেইলে অ্যাকাউন্ট নেই','auth/invalid-email':'ইমেইলটি সঠিক নয়','auth/email-already-in-use':'এই ইমেইলে আগেই অ্যাকাউন্ট আছে, লগইন করুন','auth/weak-password':'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন','auth/too-many-requests':'অনেকবার চেষ্টা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন','auth/network-request-failed':'ইন্টারনেট সংযোগ নেই','auth/missing-password':'পাসওয়ার্ড দিন','auth/popup-closed-by-user':'লগইন বাতিল হয়েছে','auth/operation-not-allowed':'এই লগইন পদ্ধতি Firebase-এ চালু নেই','auth/popup-blocked':'পপআপ ব্লক হয়েছে, আবার চেষ্টা করুন','auth/cancelled-popup-request':'লগইন বাতিল হয়েছে','auth/unauthorized-domain':'এই ডোমেইন Firebase-এ অনুমোদিত নয়','auth/operation-not-supported-in-this-environment':'এই ব্রাউজারে পপআপ লগইন চলে না'};
 const aerr=(p,x)=>{$('#ae').textContent=p+': '+(AERR[x.code]||x.code||x.message)};
@@ -2111,12 +2103,12 @@ function startMess(mid){_pm('mess');showSkel();hideSplash();
  $('#bd').textContent='● লাইভ সিঙ্ক · '+ME.email;listenMess();sub()}
 function listenMess(){
  stopMess();const mr=FS.collection('messes').doc(MID);
- unM=mr.onSnapshot(d=>{_pm('data');window.__sk=false;_perfShow();if(!d.exists){toast('মেসটি আর নেই');exitMess();return}MESSDOC=d.data();ensureRq();renderAcc();refresh()},
+ unM=mr.onSnapshot(d=>{_pm('data');window.__sk=false;_perfShow();if(!d.exists){toast('মেসটি আর নেই');exitMess();return}MESSDOC=d.data();lockUI();ensureRq();renderAcc();refresh()},
   e=>{if(e&&e.code=='permission-denied'){toast('আপনি আর এই মেসের সদস্য নন');kick()}});
  unA=mr.collection('accounts').onSnapshot(q=>{ACC={};q.docs.forEach(x=>ACC[x.id]=x.data());renderAcc();try{if(typeof fillMenu=='function')fillMenu()}catch(e){}},()=>{})}
 function kick(){if(FS&&ME)FS.collection('users').doc(ME.uid).delete().catch(()=>{});exitMess()}
 function exitMess(quiet){window.__sk=false;CMP={};CMPQ.clear();CMPT={};
- stopMess();seenM.clear();un.forEach(x=>x());un=[];MID=null;MESSDOC=null;ACC={};PFX='';DB=null;
+ stopMess();seenM.clear();un.forEach(x=>x());un=[];MID=null;MESSDOC=null;ACC={};PFX='';DB=null;lockUI();
  Object.keys(S.c).forEach(k=>S.c[k]={});refresh();closeModal('accModal');showSetup()}
 async function createMess(){
  $('#se').textContent='';
@@ -2253,7 +2245,7 @@ function renderAcc(){
  '<label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;line-height:1.5"><input type="checkbox" '+(ap?'checked ':'')+'onchange="setAp(this.checked)" style="width:auto;margin-top:4px"><span>নতুন সদস্যের যোগদানে অ্যাডমিনের অনুমোদন লাগবে</span></label>':'';
  b.innerHTML=pf+rqH+inv+
  '<h3 style="margin:4px 0">সদস্য অ্যাকাউন্ট ('+f(Object.keys(roles).length)+')</h3>'+rows+
- '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="openLog()">📜 অ্যাক্টিভিটি লগ</button>'+(ME.uid==owner?'<button onclick="delMess()" style="color:#dc2626">🗑️ মেস মুছুন</button>':'<button onclick="leaveMess()">🚪 মেস ছেড়ে যান</button>')+'</div>'}
+ '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="openLog()">📜 অ্যাক্টিভিটি লগ</button>'+(adm?'<button onclick="setLock('+!isLocked()+')">'+(isLocked()?'🔓 লক খুলুন':'🔒 মেস লক করুন')+'</button>':'')+(ME.uid==owner?'<button onclick="delMess()" style="color:#dc2626">🗑️ মেস মুছুন</button>':'<button onclick="leaveMess()">🚪 মেস ছেড়ে যান</button>')+'</div>'}
 const accRef=id=>FS.collection('messes').doc(MID).collection('accounts').doc(id);
 async function saveProfile(){
  const v=(($('#pfName')||{}).value||'').trim().slice(0,40);
@@ -2363,7 +2355,7 @@ async function rmAcc(id){
     t.set(FS.collection('invites').doc(nc),{messId:MID,ap:c.ap});
     return{ap:c.ap}});
    INV[MID]=nc;INVAP[MID]=r.ap;logAct('note','acc',wn+' কে মেস থেকে সরানো হয়েছে');toast('সরানো হয়েছে ✓')}catch(e){toast('সরানো যায়নি ('+(e.code||e.message)+')')}}
-async function delMess(){
+async function delMess(){if(isLocked())return toast('আগে মেসের লক খুলুন');
  if(!MESSDOC||!ME||MESSDOC.owner!==ME.uid)return toast('শুধু মালিক মেস মুছতে পারেন');
  if(!await dlg('মেসটি স্থায়ীভাবে মুছবেন? সব মাসের হিসাব, সদস্য, লগ মুছে যাবে, ফেরানো যাবে না। আগে ব্যাকআপ নিয়ে রাখুন।'))return;
  const v=await dlg('নিশ্চিত করতে মেসের নাম লিখুন: '+mess(),'');
@@ -2427,7 +2419,7 @@ function setView(h,force,anim){
  v.classList.toggle('fx',!!anim);
  v.innerHTML=h;_vh=h;
  if(!anim){[...v.querySelectorAll(sel)].forEach((e,i)=>{if(sl[i])e.scrollLeft=sl[i]});if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);requestAnimationFrame(()=>{v.style.minHeight=''})}}
-function refreshNow(){lockBar();
+function refreshNow(){
  syncAdm();fxSync();
  const a=document.activeElement;
  if(!(a&&a.closest&&a.closest('#view')))setView(R(cur,true));
@@ -2498,7 +2490,8 @@ const extra=(C,sec,ed,tot)=>{
  H=sec('এই মাসের সেরা',top&&top.ml?row('সর্বোচ্চ মিল',esc(top.m.name)+' · '+f(top.ml)):'<div class="nt">তথ্য নেই</div>'+'')+(tb&&tb.bz?sec('সর্বোচ্চ বাজারকারী',row(esc(tb.m.name),tk(tb.bz))):''),
  Rc=sec('সাম্প্রতিক এন্ট্রি',rec.length?rec.map(r=>row(`${r.t}<small>${ds(r.d)} · ${esc(r.w)}</small>`,tk(r.a))).join(''):'<div class="nt">তথ্য নেই</div>'),
  Q=ed?`<section class="dsec" style="--c:99,102,241"><h3><i>⚡</i>দ্রুত যোগ করুন</h3><div class="qa"><button class="pr" onclick="go('meals')">🍽️ মিল</button><button class="pr" onclick="go('bazar')">🛒 বাজার</button><button class="pr" onclick="go('dep')">💰 জমা</button><button class="pr" onclick="go('costs')">💡 ফিক্সড বিল</button></div></section>`:'';
- return A+B+H+Rc+Q};
+ const Lk=ed&&FBM&&MID&&isAdm()?`<section class="dsec" style="--c:180,83,9"><h3><i>${isLocked()?'🔒':'🔓'}</i>মেস লক</h3><div class="nt" style="margin-bottom:10px">${isLocked()?'মেস লক আছে — কেউ কিছু বদলাতে পারবে না।':'মেস খোলা আছে — হিসাব বদলানো যাবে।'}</div><button class="pr" style="width:100%" onclick="setLock(${!isLocked()})">${isLocked()?'🔓 লক খুলুন':'🔒 মেস লক করুন'}</button></section>`:'';
+ return A+B+H+Rc+Q+Lk};
 
 const WAY=['নগদ','বিকাশ','নগদ (Nagad)','রকেট','ব্যাংক'];
 let PF={},pEid=null;
@@ -2724,6 +2717,7 @@ function scopeDlg(title,msg,opts,cb,cx){
  const x=document.createElement('button');x.type='button';x.textContent='বাতিল';x.style.cssText='display:block;width:100%;margin:6px 0';x.onclick=()=>{o.remove();cx&&cx()};c.appendChild(x);
  o.onclick=e=>{if(e.target==o){o.remove();cx&&cx()}};o.appendChild(c);document.body.appendChild(o)}
 async function memPer(id,fn){
+  if(lockStop())throw new Error('locked');
  const m=S.c.members[id];if(!m)throw new Error('no member');
  if(FBM&&DB&&DB.runTransaction){
   const ref=DB.collection(path('members')).doc(id);
@@ -2837,7 +2831,7 @@ function del(k,id,b){
  if(!S.c[k][id])return;pushUD({k,id,m:S.month,o:S.c[k][id],x:PFX});rm(k,id);go(cur);toast('মুছে গেছে — "↶ ফেরত" চাপলে ফিরবে')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&Object.keys(pend).length)saveM()});
 function setM(d,id,v){pend[d+'_'+id]=Math.max(0,n(v));upd(d)}
-function saveM(){if(lockStop('meals'))return;const ks=Object.keys(pend);if(!ks.length)return toast('কোনো পরিবর্তন নেই');wbRun(()=>{ks.forEach(k=>{if(pend[k]>0)put('meals',k,{v:pend[k]});else if(S.c.meals[k])rm('meals',k)})});logAct('edit','meals','মিলের তালিকা ('+f(ks.length)+'টি ঘর)');pend={};go(cur);toast('মিল সংরক্ষিত ✓');setTimeout(notifyNeg,1200)}
+function saveM(){const ks=Object.keys(pend);if(!ks.length)return toast('কোনো পরিবর্তন নেই');wbRun(()=>{ks.forEach(k=>{if(pend[k]>0)put('meals',k,{v:pend[k]});else if(S.c.meals[k])rm('meals',k)})});logAct('edit','meals','মিলের তালিকা ('+f(ks.length)+'টি ঘর)');pend={};go(cur);toast('মিল সংরক্ষিত ✓');setTimeout(notifyNeg,1200)}
 function cancelM(){if(!Object.keys(pend).length)return toast('বাতিল করার মতো পরিবর্তন নেই');pend={};go(cur);toast('পরিবর্তন বাতিল হয়েছে')}
 function upd(d){const C=calc();let s=0;C.M.forEach(m=>s+=mv(d,m.id));const e=$('#rt'+d);if(e)e.textContent=f(s);
  C.rows.forEach(r=>{const c=$('#ct'+r.m.id);if(c)c.textContent=f(r.ml)});const g=$('#gt');if(g)g.textContent=f(C.tm)}
@@ -2893,6 +2887,7 @@ async function allData(){
  return{v:2,month:S.month,c:{},all}}
 async function bk(){if(!admOnly())return;try{const ok=await sv(`mess-backup-${today()}.json`,new Blob([JSON.stringify(await allData())],{type:'application/json'}));if(ok){try{localStorage.setItem('messGB',Date.now())}catch(_){}}}catch(e){toast('ব্যাকআপ নেওয়া যায়নি')}}
 async function applyBackup(o){
+ if(lockStop())return;
  if(!admOnly())return;
  if(!o||!o.c)throw 0;
  let mode=await new Promise(res=>scopeDlg('ব্যাকআপ রিস্টোর','কীভাবে রিস্টোর করবেন?<br><br><b>যোগ/আপডেট:</b> ব্যাকআপের এন্ট্রি বসবে, বর্তমানের বাকি এন্ট্রি থাকবে।<br><br><b>হুবহু:</b> ব্যাকআপে থাকা মাস ও তালিকা ব্যাকআপের মতোই হবে — ব্যাকআপে নেই এমন এন্ট্রি মুছে যাবে।',[['🔀 যোগ/আপডেট করুন','merge'],['♻️ হুবহু ব্যাকআপের মতো','exact','pr']],res,()=>res(null)));
@@ -2909,8 +2904,8 @@ async function applyBackup(o){
     if(!PATH_RE.test(p)||!docs||typeof docs!='object')continue;
     if(p.includes('_'))markM(p.split('_')[1]);
     const col=DB.collection(PFX+p),keep=new Set();
-    for(const[id,v]of Object.entries(docs)){if(p=='cfg'&&(id=='months'||id=='locks'))continue;if(!SID.test(id)||!v||typeof v!='object'||Array.isArray(v)||JSON.stringify(v).length>200000)continue;keep.add(id);ops.push([col.doc(id),v])}
-    if(mode=='exact'){try{const q=await col.get();q.docs.forEach(d=>{if(!keep.has(d.id)&&!(p=='cfg'&&(d.id=='months'||d.id=='locks')))ops.push([d.ref,null])})}catch(e){bad++}}
+    for(const[id,v]of Object.entries(docs)){if(p=='cfg'&&id=='months')continue;if(!SID.test(id)||!v||typeof v!='object'||Array.isArray(v)||JSON.stringify(v).length>200000)continue;keep.add(id);ops.push([col.doc(id),v])}
+    if(mode=='exact'){try{const q=await col.get();q.docs.forEach(d=>{if(!keep.has(d.id)&&!(p=='cfg'&&d.id=='months'))ops.push([d.ref,null])})}catch(e){bad++}}
    }
    if(FBM&&DB.batch){for(let i=0;i<ops.length;i+=400){const bt=DB.batch();ops.slice(i,i+400).forEach(([r,v])=>v?bt.set(r,v):bt.delete(r));try{await bt.commit()}catch(e){bad++}}}
    else await Promise.all(ops.map(async([r,v])=>{try{await r.set(v)}catch(e){bad++}}));
@@ -3272,6 +3267,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--pr,#0e9f6e);box-shado
 @media(max-width:520px){.md{align-items:flex-end;padding:0}.mdc{max-width:none!important;border-radius:22px 22px 0 0;max-height:92vh}.mdc:not([style*="padding:0"]){padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}.md:has(>.dq){align-items:center;padding:16px}}
 #toast{z-index:70;max-width:min(92vw,420px);text-align:center;line-height:1.45;pointer-events:none;animation:smT .22s ease-out}
 @keyframes smT{from{opacity:0;transform:translate(-50%,10px)}}
+#sTop{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--pr,#0e9f6e);color:var(--on,#fff);border:0;box-shadow:0 6px 18px rgba(5,91,69,.35);z-index:12;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}
+#sTop.on{opacity:1;transform:none;pointer-events:auto}
 #offB{position:fixed;left:0;right:0;top:0;z-index:80;padding:calc(7px + env(safe-area-inset-top,0px)) 12px 7px;text-align:center;font-size:13.5px;font-weight:700;color:#fff;background:#b45309;transform:translateY(-110%);transition:transform .25s}
 #offB.on{transform:none}
 @supports(-webkit-touch-callout:none){html body input:not(#_a):not(#_b),html body select:not(#_a):not(#_b),html body textarea:not(#_a){font-size:16px!important}}
