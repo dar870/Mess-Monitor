@@ -1,0 +1,11 @@
+Mess Monitor - ফাইল ব্যাকআপ (12 Dec 2026)
+
+এই ZIP-এ আছে:
+- index.html, sw.js : সর্বশেষ ভার্সন (ছবি/PDF দ্রুত, CSP ঠিক, SRI হ্যাশ বসানো, ক্যাশ ভার্সন mess-v9)
+- config.js : Firebase ওয়েব কনফিগ
+- firestore.rules : Firestore Rules (ব্যাকআপ কপি)
+- img/, fonts/, আইকন, manifest, .github : অ্যাপের বাকি ফাইল
+
+এতে নেই (আলাদা রাখতে হবে):
+- অ্যাপের ডাটা: অ্যাপ থেকে "Drive ব্যাকআপ" বা "ব্যাকআপ" চেপে mess-backup-তারিখ.json নিন।
+- Firebase/GitHub/Google অ্যাকাউন্টের লগইন তথ্য।
